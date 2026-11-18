@@ -1,0 +1,368 @@
+{
+  "note": "Dawat food menu from the client's PDF (Dawat_Menu_Revised_20_Percent.pdf, Nov 2026: original rates +20%). Prices in INR. Combined lines are split into one dish each so the kitchen sees exactly what to cook: 'X (Dry / Gravy)' -> 'X Dry' + 'X Gravy', 'Fish / Prawns X' -> 'Fish X' + 'Prawns X'. Full/Half stay separate dishes as printed. 'veg' on a category sets the veg/non-veg mark of its dishes. Pomfret is 'As Per Size': loaded at price 0 and switched off, so set today's price in Admin > Menu and switch it on. Load with: npm run import-menu -- scripts/menu-dawat.json --replace --apply",
+  "categories": [
+    {
+      "name": "Soup – Veg", "icon": "🥣", "veg": true,
+      "items": [
+        ["Veg. Dawat Special Soup", 186],
+        ["Veg. Manchow Soup", 174],
+        ["Veg. Hot & Sour Soup", 174],
+        ["Veg. Sweet Corn Soup", 174],
+        ["Veg. Lemon Coriander Soup", 174],
+        ["Veg. Clear Soup", 174],
+        ["Tomato Soup", 174]
+      ]
+    },
+    {
+      "name": "Soup – Non-Veg", "icon": "🍲", "veg": false,
+      "items": [
+        ["Dawat Special Soup", 204],
+        ["Chicken Manchow Soup", 192],
+        ["Chicken Hot & Sour Soup", 192],
+        ["Chicken Lemon Coriander Soup", 192],
+        ["Chicken Sweet Corn Soup", 192],
+        ["Chicken Mongolian Hot Pot Soup", 204],
+        ["Prawns Soup", 276],
+        ["Fish Soup", 276],
+        ["Dawat Special Mutton Shorba", 239]
+      ]
+    },
+    {
+      "name": "Veg. Starters", "icon": "🧀", "veg": true,
+      "items": [
+        ["Paneer Tikka Dry", 402],
+        ["Paneer Malai Tikka", 444],
+        ["Paneer Green Chilly Tikka", 402],
+        ["Paneer Banjara Tikka", 402],
+        ["Paneer Golden Tikka", 402],
+        ["Paneer Lasuni Tikka", 402],
+        ["Paneer Chilly Dry", 444],
+        ["Paneer Chilly Gravy", 444],
+        ["Paneer 65 Dry", 408],
+        ["Paneer 65 Gravy", 408],
+        ["Paneer Bullet", 479],
+        ["Paneer Crackle Green", 479],
+        ["Paneer Crackle Red", 479],
+        ["Paneer Crackle Golden", 479],
+        ["Veg. Seekh Kabab", 348],
+        ["Veg. Hara Bhara Kabab", 348],
+        ["Veg. Crispy", 402],
+        ["Veg. Manchurian Dry", 324],
+        ["Veg. Manchurian Gravy", 324],
+        ["Veg. 65 Dry", 324],
+        ["Veg. 65 Gravy", 324],
+        ["Potato Crispy", 324],
+        ["Aloo Ke Gutke", 402],
+        ["Makhan Malai Seekh Kabab", 402]
+      ]
+    },
+    {
+      "name": "Chicken & Mutton Starters", "icon": "🍗", "veg": false,
+      "items": [
+        ["Chicken Tandoori (Full)", 671],
+        ["Chicken Tandoori (Half)", 348],
+        ["Sizzling Tandoori (Full)", 828],
+        ["Sizzling Tandoori (Half)", 456],
+        ["Chicken Pathani (Full)", 744],
+        ["Chicken Pathani (Half)", 396],
+        ["Sizzling Pathani (Full)", 899],
+        ["Sizzling Pathani (Half)", 479],
+        ["Chicken Tandoori Leg", 179],
+        ["Chicken Tandoori Breast", 179],
+        ["Golden Leg", 216],
+        ["Dawat Special Leg", 228],
+        ["Summer Leg", 239],
+        ["Tandoori Cheese Leg", 239],
+        ["Golden Cheese Leg", 239],
+        ["Dawat Special Cheese Leg", 252],
+        ["Golden Cream Leg", 276],
+        ["Chicken Schezwan Leg", 312],
+        ["Malai Tangdi Kabab", 539],
+        ["Drom On Fire Tangdi", 539],
+        ["Chicken Tangdi Kulfi", 659],
+        ["Morakkan Kabab", 659],
+        ["Chicken Tikka Dry", 396],
+        ["Chicken Golden Tikka", 396],
+        ["Chicken Banjara Tikka", 396],
+        ["Chicken Pahadi Tikka", 396],
+        ["Chicken Reshmi Tikka", 444],
+        ["Chicken Malai Tikka", 396],
+        ["Chicken Mari Maska Tikka", 444],
+        ["Chicken Green Chilly Tikka", 396],
+        ["Chicken Lasuni Tikka", 396],
+        ["Chicken Banno Kabab", 396],
+        ["Chicken Pastu Kabab", 468],
+        ["Chicken Nizami Tikka", 444],
+        ["Chicken Peri Peri Tikka", 402],
+        ["Chicken Arabian Tikka", 479],
+        ["Chicken Golden Cream Tikka", 479],
+        ["Chicken Cheese Chilly Tikka", 539],
+        ["Chicken Seekh Kabab", 359],
+        ["Chicken Rimzim Seekh Kabab", 384],
+        ["Chicken Makhmali Seekh Kabab", 402],
+        ["2 in 1 Seekh Kabab", 444],
+        ["Mutton Seekh Kabab", 402],
+        ["Mutton Kakuri Seekh Kabab", 402],
+        ["Mutton Nalli Barra", 1499],
+        ["Barbeque Mutton", 1139],
+        ["Chicken Sikandari Tikka", 479],
+        ["Chicken Royal Tikka", 539],
+        ["Sizzling Dhamal Tikka", 539],
+        ["Chicken Rajwadi Tikka", 479],
+        ["London Eye Tikka", 570]
+      ]
+    },
+    {
+      "name": "Chinese – Starter & Main Course", "icon": "🥢", "veg": false,
+      "items": [
+        ["Chicken Crispy", 468],
+        ["Chicken Shanghai", 539],
+        ["Chicken China Town", 528],
+        ["Chicken Bullet", 539],
+        ["Chicken Darziling", 479],
+        ["Chicken Hong Kong", 479],
+        ["Chicken Lollipop Dry", 444],
+        ["Chicken Lollipop Gravy", 444],
+        ["Chicken Chilly Dry", 444],
+        ["Chicken Chilly Gravy", 444],
+        ["Chicken Manchurian Dry", 444],
+        ["Chicken Manchurian Gravy", 444],
+        ["Chicken Schezwan Dry", 444],
+        ["Chicken Schezwan Gravy", 444],
+        ["Chicken Redcook Dry", 444],
+        ["Chicken Redcook Gravy", 444],
+        ["Chicken Rose Garden Dry", 444],
+        ["Chicken Rose Garden Gravy", 444],
+        ["Chicken 65 Dry", 444],
+        ["Chicken 65 Gravy", 444],
+        ["Fish Chilly Dry", 588],
+        ["Fish Chilly Gravy", 588],
+        ["Prawns Chilly Dry", 588],
+        ["Prawns Chilly Gravy", 588],
+        ["Fish Chilly Flex", 588],
+        ["Prawns Chilly Flex", 588],
+        ["Fish Bullet", 659],
+        ["Prawns Bullet", 659],
+        ["Fish Butter Garlic", 588],
+        ["Prawns Butter Garlic", 588],
+        ["Fish Ginger", 588],
+        ["Prawns Ginger", 588],
+        ["Fish Mongolian", 659],
+        ["Prawns Mongolian", 659],
+        ["Crunchy Fish", 588]
+      ]
+    },
+    {
+      "name": "Chicken Main Course", "icon": "🍛", "veg": false,
+      "items": [
+        ["Chicken Moghlai", 444],
+        ["Chicken Masala (With Bone)", 444],
+        ["Chicken Handi (With Bone)", 479],
+        ["Chicken Kadai", 479],
+        ["Chicken Tikka Masala", 479],
+        ["Butter Chicken (Boneless)", 479],
+        ["Chicken Afghani", 479],
+        ["Chicken Lemon", 479],
+        ["Chicken Lakhnavi", 479],
+        ["Chicken Lahori", 479],
+        ["Chicken Matka", 479],
+        ["Chicken Kolhapuri", 479],
+        ["Chicken Hariyali", 479],
+        ["Chicken Angara", 539],
+        ["Chicken Rogan Josh", 479],
+        ["Chicken Laziz Handi", 539]
+      ]
+    },
+    {
+      "name": "Mughal Darbar, Mutton & Egg", "icon": "👑", "veg": false,
+      "items": [
+        ["Chicken Akbari (Platter)", 936],
+        ["Chicken Saam Savera (Platter)", 1008],
+        ["Chicken Sitara", 672],
+        ["Dawat Special Chicken (Platter)", 936],
+        ["Murg Mumtaz (Platter)", 936],
+        ["Kranti Chicken (Platter)", 936],
+        ["Chicken Peshawari Kadhai", 959],
+        ["Mutton Rogan Josh", 804],
+        ["Mutton Nalli Nihari", 804],
+        ["Mutton (Any Above Item)", 804, "Any chicken main course dish made with mutton"],
+        ["Mutton Peshawari Kadhai", 1379],
+        ["Dal Gosht", 599],
+        ["Egg Masala", 402],
+        ["Egg Curry", 402],
+        ["Egg Omelette", 228],
+        ["Egg Bhurji", 228],
+        ["Boiled Egg (2 Pc)", 84]
+      ]
+    },
+    {
+      "name": "Veg. Dawat Special", "icon": "🔥", "veg": true,
+      "items": [
+        ["Veg. Barbeque Platter", 1068],
+        ["Veg. Chinese Sizzler", 876],
+        ["Veg. Paneer Barbeque Sizzler", 948],
+        ["Paneer Stick Sizzler", 948]
+      ]
+    },
+    {
+      "name": "Veg. Main Course", "icon": "🥘", "veg": true,
+      "items": [
+        ["Dawat Special Veg.", 468],
+        ["Veg. Makhanwala", 384],
+        ["Veg. Toofani", 384],
+        ["Veg. Chatpata", 384],
+        ["Veg. Handi", 384],
+        ["Veg. Kadai", 384],
+        ["Veg. Afghani", 384],
+        ["Veg. Kolhapuri", 384],
+        ["Veg. Moglai", 384],
+        ["Mix Veg.", 402],
+        ["Paneer Masala", 402],
+        ["Paneer Tikka Masala", 402],
+        ["Paneer Butter Masala", 402],
+        ["Paneer Makhanwala", 402],
+        ["Paneer Lababdar", 402],
+        ["Paneer Darbari", 402],
+        ["Paneer Lahori", 402],
+        ["Paneer Chatpata", 402],
+        ["Paneer Handi", 402],
+        ["Paneer Kadai", 402],
+        ["Paneer Toofani", 402],
+        ["Paneer Bhurji", 479],
+        ["Paneer Angara", 479],
+        ["Paneer Cheese Butter Masala", 479],
+        ["Kaju Paneer Butter Masala", 479],
+        ["Kaju Butter Masala", 479],
+        ["Cheese Butter Masala", 479],
+        ["Kaju Curry", 479],
+        ["Dal Fry", 239],
+        ["Dal Tadka", 264]
+      ]
+    },
+    {
+      "name": "Seafood Main Course", "icon": "🐟", "veg": false,
+      "items": [
+        ["Fish Tikka Masala", 599],
+        ["Prawns Tikka Masala", 599],
+        ["Fish Curry", 599],
+        ["Prawns Curry", 599],
+        ["Fish Tawa Fry", 599],
+        ["Prawns Tawa Fry", 599],
+        ["Sultani Fish", 599]
+      ]
+    },
+    {
+      "name": "Dawat Special Sizzler", "icon": "♨️", "veg": false,
+      "items": [
+        ["Chicken Barbeque Sizzler", 936],
+        ["Chicken Chinese Sizzler", 936],
+        ["Chicken Malai Tikka Sizzler", 936],
+        ["Fish Sizzler", 1139],
+        ["Prawns Sizzler", 1139]
+      ]
+    },
+    {
+      "name": "Dawat Special Raan", "icon": "🍖", "veg": false,
+      "items": [
+        ["Sikandari Raan (Boneless)", 2039],
+        ["Barbeque Tandoori Raan", 1944],
+        ["Barbeque Golden Raan", 1944],
+        ["Golden Cream Raan", 2159],
+        ["Peshawari Cream Raan", 2159],
+        ["Tawa Cream Raan", 2159],
+        ["Tawa Fry Raan", 2159],
+        ["Raan Biryani", 3359],
+        ["Labnanese Raan", 2159]
+      ]
+    },
+    {
+      "name": "Dawat Special Platter & Signature Dishes", "icon": "⭐", "veg": false,
+      "items": [
+        ["Barbeque Platter", 1319],
+        ["Dawat Platter", 2699],
+        ["Dawat Chicken Sizzling Platter", 4799],
+        ["Dawat Chicken Tikka Platter", 4799],
+        ["Sea Food Platter", 4199],
+        ["Sea Food Biryani", 4199],
+        ["Smoking Biryani", 1739],
+        ["Murg Musallam", 1199],
+        ["Leg Dhamaka", 1439],
+        ["Turkish Spl Platter", 7199],
+        ["Mix Spl Platter", 14399]
+      ]
+    },
+    {
+      "name": "Seafood Starters", "icon": "🦐", "veg": false,
+      "items": [
+        ["Tandoori Pomfret", 0, "Price as per size", { "available": false }],
+        ["Hariyali Pomfret", 0, "Price as per size", { "available": false }],
+        ["Lasuni Pomfret", 0, "Price as per size", { "available": false }],
+        ["Tawa Fry Pomfret", 0, "Price as per size", { "available": false }],
+        ["Fish Tandoori Tikka", 576],
+        ["Fish Hariyali Tikka", 576],
+        ["Fish Lasuni Tikka", 576],
+        ["Fish Koliwada", 576],
+        ["Fish Crackle", 576],
+        ["Fish Tandoori Crackle", 576],
+        ["Prawns Tandoori Tikka", 576],
+        ["Prawns Hariyali Tikka", 576],
+        ["Prawns Lasuni Tikka", 576],
+        ["Prawns Koliwada", 576],
+        ["Prawns Tawa Dry Fry", 576]
+      ]
+    },
+    {
+      "name": "Noodles & Rice – Veg", "icon": "🍜", "veg": true,
+      "items": [
+        ["Veg. Hakka Noodles", 324],
+        ["Veg. Schezwan Noodles", 348],
+        ["Veg. Fried Rice", 324],
+        ["Veg. Schezwan Rice", 348],
+        ["Veg. Manchurian Fried Rice", 384],
+        ["Veg. Singapuri Rice (With Gravy)", 432],
+        ["Veg. Tripple Schezwan Rice (With Gravy)", 432],
+        ["Veg. Biryani", 348],
+        ["Veg. Pulav", 348],
+        ["Paneer Pulav", 348],
+        ["Steam Rice", 162],
+        ["Jeera Rice", 216],
+        ["Dal Khichdi", 348]
+      ]
+    },
+    {
+      "name": "Rice – Non-Veg", "icon": "🍚", "veg": false,
+      "items": [
+        ["Chicken Biryani", 444],
+        ["Chicken Tikka Biryani", 468],
+        ["Chicken Hyderabadi Biryani", 444],
+        ["Mutton Biryani", 576],
+        ["Egg Biryani", 348]
+      ]
+    },
+    {
+      "name": "Roti & Indian Breads", "icon": "🫓", "veg": true,
+      "items": [
+        ["Plain Chapati", 24],
+        ["Butter Chapati", 26],
+        ["Plain Tandoori Roti", 36],
+        ["Butter Tandoori Roti", 42],
+        ["Plain Parotha", 84],
+        ["Butter Parotha", 90],
+        ["Plain Naan", 72],
+        ["Butter Naan", 78],
+        ["Butter Garlic Naan", 102],
+        ["Garlic Cheese Naan", 162],
+        ["Cheese Naan", 162],
+        ["Plain Kulcha", 84],
+        ["Butter Kulcha", 90],
+        ["Roti Ki Tokri (Assorted Rotis)", 419]
+      ]
+    },
+    {
+      "name": "Dessert", "icon": "🍮", "veg": true,
+      "items": [
+        ["Akhrot Halwa", 216]
+      ]
+    }
+  ]
+}
