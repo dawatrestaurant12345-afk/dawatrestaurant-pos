@@ -62,6 +62,7 @@ export default function BillComposer({ order, onBilled }) {
     orderNumber: order.orderNumber,
     orderType: order.orderType === 'takeaway' ? 'takeaway' : 'dine_in',
     tableNumber: order.tableNumber,
+    joinedTables: order.joinedTables || [],
     takeawayToken: order.takeawayToken,
     createdAt: new Date().toISOString(),
     items: order.items.map(i => ({ name: i.name, quantity: i.quantity, price: i.price, total: i.price * i.quantity })),

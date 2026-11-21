@@ -49,6 +49,15 @@ export const POST = route(async (req) => {
   if (!tables.length) throw new ApiError(400, MERGE_ERRORS.NO_TABLES);
   if (tables.length > 10) throw new ApiError(400, 'Join at most 10 tables at once.');
 
+  // Dishes of the other tables' running orders: remember which table they were for
+  const { data: extraRows } = await db().from('restaurant_tables').select('table_number, current_order_id')
+    .eq('restaurant_id', ctx.restaurantId).in('table_number', tables).not('current_order_id', 'is', null);
+  const movedItems: { table: number; ids: string[] }[] = [];
+  for (const t of extraRows || []) {
+    const { data: items } = await db().from('order_items').select('id').eq('order_id', t.current_order_id).is('table_number', null);
+    if (items?.length) movedItems.push({ table: Number(t.table_number), ids: items.map(i => i.id) });
+  }
+
   let result: { order_id: string | null; combined: number; closed: string[] };
   try {
     result = await rpc('merge_tables', { p: { restaurant_id: ctx.restaurantId, main_table: mainTable, tables } });
@@ -56,6 +65,9 @@ export const POST = route(async (req) => {
     throw mergeError(err);
   }
 
+  for (const m of movedItems) {
+    await db().from('order_items').update({ table_number: m.table }).in('id', m.ids).is('table_number', null);
+  }
   const order = result.order_id ? await getOrder(result.order_id, ctx.restaurantId) : null;
   // The main table shows the whole party's guest count
   if (order) {

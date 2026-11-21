@@ -42,7 +42,7 @@ export function BillPaper({ bill, children }) {
         <span>Date : {fmtDate(bill.createdAt)}</span>
       </div>
       <div className="bill-row" style={mono}>
-        <span>{isTakeaway ? `Parcel : ${bill.takeawayToken || `#${bill.orderNumber}`}` : `Table No : ${tableLabel(bill.tableNumber)}`}</span>
+        <span>{isTakeaway ? `Parcel : ${bill.takeawayToken || `#${bill.orderNumber}`}` : `Table No : ${[bill.tableNumber, ...(bill.joinedTables || [])].map(tableLabel).join(' + ')}`}</span>
         <span>Time : {new Date(bill.createdAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</span>
       </div>
       <div style={double} />

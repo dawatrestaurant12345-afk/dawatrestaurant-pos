@@ -4,7 +4,7 @@ import { db, must, rpc } from '@/server/db';
 import { ACTIVE_STATUSES_FILTER, ORDER_SELECT, getOrder } from '@/server/data';
 import { orderDoc, waitlistDoc } from '@/server/mappers';
 import { seatGuestAtTable } from '@/server/waitlist';
-import { priceItems } from '@/server/orders';
+import { checkForTable, joinedTablesByMain, priceItems, resolveOrderTable, restoreItemTables } from '@/server/orders';
 import { broadcast, orderMessages, staffMessage } from '@/server/realtime';
 import { toPositiveInt } from '@/server/validate';
 import { tableLabel } from '@/lib/tables';
@@ -28,7 +28,9 @@ export const GET = route(async (req) => {
   if (sp.get('orderType')) q = q.eq('order_type', String(sp.get('orderType')));
 
   const rows = must(await q.order('created_at', { ascending: false }).order('position', { referencedTable: 'order_items' }).limit(100));
-  const orders = rows.map(orderDoc);
+  // Tables merged into each order's table ("T1.2 + T11.1")
+  const joined = await joinedTablesByMain(ctx.restaurantId);
+  const orders = rows.map(orderDoc).map(o => ({ ...o, joinedTables: (o.tableNumber && joined.get(o.tableNumber)) || [] }));
 
   // Attach the bill of each billed order (Bill No + how it was paid) for the Orders screen
   const billed = orders.filter(o => o.status === 'completed').map(o => o._id);
@@ -58,7 +60,16 @@ export const POST = route(async (req) => {
 
   const restaurantId = ctx.restaurantId;
   const isTakeaway = body.orderType === 'takeaway';
-  const tableNum = isTakeaway ? null : toPositiveInt(body.tableNumber, { min: 1, max: 9999 });
+  const requestedTable = isTakeaway ? null : toPositiveInt(body.tableNumber, { min: 1, max: 9999 });
+  // A table merged into another one orders on the main table's order; its dishes are tagged
+  // with the table they are for, so the kitchen knows where to serve them.
+  let tableNum = requestedTable;
+  let forTable: number | null = null;
+  if (requestedTable) {
+    const resolved = await resolveOrderTable(restaurantId, requestedTable);
+    tableNum = resolved.mainTable;
+    forTable = resolved.forTable ?? await checkForTable(restaurantId, tableNum, body.forTable);
+  }
 
   let table: any = null;
   if (!isTakeaway) {
@@ -94,7 +105,11 @@ export const POST = route(async (req) => {
     },
   });
 
-  const order = (await getOrder(result.order_id, restaurantId))!;
+  let order = (await getOrder(result.order_id, restaurantId))!;
+  if (forTable) {
+    await restoreItemTables(order._id, [], { batch: result.created ? 1 : order.batchCount || 1, forTable });
+    order = (await getOrder(result.order_id, restaurantId))!;
+  }
 
   // A new order on a table held for a queue guest means that guest has sat down
   if (result.created && tableNum) {

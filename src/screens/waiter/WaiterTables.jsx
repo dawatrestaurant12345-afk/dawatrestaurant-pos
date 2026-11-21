@@ -64,13 +64,21 @@ export default function WaiterTables() {
     };
   }, [socket]);
 
-  const handleTableClick = (table) => {
+  // Tables merged into a main table: { main table number: [joined table numbers] }
+  const joinedOf = (mainNo) => tables.filter(x => x.mergedInto === mainNo).map(x => x.tableNumber);
+
+  const handleTableClick = (clicked) => {
+    // A merged table orders on the main table's shared order (one bill); its dishes are
+    // marked for this table so the kitchen knows where to serve them.
+    const main = clicked.mergedInto ? tables.find(x => x.tableNumber === clicked.mergedInto) : clicked;
+    if (!main) return;
+    const table = { ...main, joined: joinedOf(main.tableNumber), ...(clicked.mergedInto ? { forTable: clicked.tableNumber } : {}) };
     if (table.status === 'occupied') {
       setSelectedTable(table);
       setShowOrderModal(true);
-    } else if (table.status === 'available' || (table.status === 'reserved' && !table.mergedInto)) {
+    } else if (table.status === 'available' || table.status === 'reserved') {
       // A reserved table: the guests it was held for have arrived
-      const guest = table.status === 'reserved' ? heldFor[table.tableNumber] || null : null;
+      const guest = table.status === 'reserved' && !clicked.mergedInto ? heldFor[table.tableNumber] || null : null;
       setPendingTable({ ...table, guest });
       setCustomerCount(guest?.partySize || 2);
       setShowCustomerModal(true);
@@ -142,9 +150,11 @@ export default function WaiterTables() {
         ) : (
           <div className="wt-grid">
             {shown.map(t => {
-              const cfg = statusConfig[t.status] || statusConfig.reserved;
-              // A table joined to another one is ordered on through its main table
-              const clickable = !t.mergedInto;
+              // A merged table shows its main table's state and orders on that table's order
+              const mainOf = t.mergedInto ? tables.find(x => x.tableNumber === t.mergedInto) : null;
+              const shownStatus = mainOf ? (mainOf.status === 'occupied' ? 'occupied' : 'reserved') : t.status;
+              const cfg = statusConfig[shownStatus] || statusConfig.reserved;
+              const clickable = !t.mergedInto || Boolean(mainOf);
               // Only a reserved table is waiting for its queue guest's order
               const guest = t.status === 'reserved' && !t.mergedInto ? heldFor[t.tableNumber] : null;
               return (
@@ -155,7 +165,7 @@ export default function WaiterTables() {
                     background: cfg.bg,
                     borderColor: cfg.border,
                     cursor: clickable ? 'pointer' : 'not-allowed',
-                    opacity: t.mergedInto ? 0.65 : 1,
+                    opacity: 1,
                   }}
                   onClick={() => clickable && handleTableClick(t)}
                   disabled={!clickable}
@@ -214,7 +224,7 @@ export default function WaiterTables() {
         <div className="modal-overlay" onClick={() => setShowCustomerModal(false)}>
           <div className="modal wt-guest-modal" onClick={e => e.stopPropagation()}>
             <div className="modal-header">
-              <h3>Table T{tableLabel(pendingTable.tableNumber)}</h3>
+              <h3>Table T{tableLabel(pendingTable.forTable || pendingTable.tableNumber)}{pendingTable.joined?.length ? ` (merged: T${[pendingTable.tableNumber, ...pendingTable.joined].map(tableLabel).join(' + T')})` : ''}</h3>
               <button className="btn btn-ghost btn-sm" onClick={() => setShowCustomerModal(false)}><XIcon size={16} /></button>
             </div>
             <div className="modal-body">

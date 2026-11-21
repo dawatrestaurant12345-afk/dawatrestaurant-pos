@@ -133,6 +133,8 @@ export function orderItemDoc(i: Row) {
     addedAt: i.added_at,
     servedAt: i.served_at,
     batchNumber: i.batch_number,
+    // Merged tables: the table this dish is for (null = the order's own table)
+    tableNumber: i.table_number ?? null,
   };
 }
 
@@ -199,6 +201,8 @@ export function billDoc(b: Row) {
     discountType: b.discount_type || '',
     discountValue: num(b.discount_value ?? 0),
     discountReason: b.discount_reason || '',
+    // Tables merged into the billed table ("Table No: 1.2 + 11.1")
+    joinedTables: (b.joined_tables || []).map(Number),
     // Only present when a reward was applied (the old schema's default sub-object made every
     // receipt print an empty "Reward: FREE" line).
     appliedReward: b.applied_reward_id

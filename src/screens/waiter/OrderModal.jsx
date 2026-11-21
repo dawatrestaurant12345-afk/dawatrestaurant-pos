@@ -120,12 +120,13 @@ export default function OrderModal({ table, onClose, onSuccess }) {
     setLoading(true);
     try {
       if (existingOrder) {
-        await axios.put(`/api/orders/${existingOrder._id}`, { items: cart });
+        await axios.put(`/api/orders/${existingOrder._id}`, { items: cart, ...(table.forTable ? { forTable: table.forTable } : {}) });
         toast.success('Order updated & sent to kitchen!');
       } else {
         await axios.post('/api/orders', {
           tableId: table._id,
           tableNumber: table.tableNumber,
+          ...(table.forTable ? { forTable: table.forTable } : {}),
           items: cart,
           customerCount: table.customerCount || 1,
           // A guest from the waiting queue: their name and number go on the order and bill
@@ -149,7 +150,12 @@ export default function OrderModal({ table, onClose, onSuccess }) {
           <div style={{ padding: '16px 20px', borderBottom: '1px solid #E2E8F0', background: 'white' }}>
             <div className="flex-between">
               <h2 style={{ fontFamily: 'Inter', fontSize: '1.1rem', fontWeight: 700 }}>
-                Menu — Table T{tableLabel(table.tableNumber)}
+                Menu — Table T{[table.tableNumber, ...(table.joined || [])].map(tableLabel).join(' + T')}
+                {table.joined?.length > 0 && (
+                  <span className="badge badge-orange" style={{ marginLeft: 8, fontSize: 11 }}>
+                    Ordering for T{tableLabel(table.forTable || table.tableNumber)}
+                  </span>
+                )}
                 {table.customerCount && <span className="text-muted text-sm" style={{ marginLeft: 8 }}>({table.customerCount} guests)</span>}
               </h2>
               <button className="btn btn-ghost btn-sm" onClick={onClose}>Close</button>

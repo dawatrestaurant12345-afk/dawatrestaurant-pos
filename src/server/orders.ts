@@ -196,3 +196,52 @@ export function cancelOrderItems(order: OrderDoc, requested: { name?: unknown; q
   }
   return { items, removed: groupRemoved(removed) };
 }
+
+// ─── Merged tables: which table each dish is for ─────────────────────────────
+// Merged tables share one order (on the main table). order_items.table_number remembers the
+// table a dish was ordered for (null = the main table), so the kitchen knows where to serve it.
+// edit_order rewrites every line, so the tags are put back after each edit.
+
+/** The table an order should go on, and the table the dishes are for. */
+export async function resolveOrderTable(restaurantId: string, tableNumber: number) {
+  const t = must(await db().from('restaurant_tables').select('id, table_number, merged_into')
+    .eq('restaurant_id', restaurantId).eq('table_number', tableNumber).maybeSingle()) as any;
+  if (!t || !t.merged_into) return { mainTable: tableNumber, forTable: null as number | null };
+  return { mainTable: Number(t.merged_into), forTable: tableNumber };
+}
+
+/** Checks that `forTable` is the order's own table or one merged into it. */
+export async function checkForTable(restaurantId: string, mainTable: number | null, forTable: unknown) {
+  const n = toPositiveInt(forTable, { min: 1, max: 9999 });
+  if (!n || !mainTable || n === mainTable) return null;
+  const t = must(await db().from('restaurant_tables').select('merged_into')
+    .eq('restaurant_id', restaurantId).eq('table_number', n).maybeSingle()) as any;
+  if (!t || Number(t.merged_into) !== mainTable) throw new ApiError(400, 'That table is not merged with this order\'s table');
+  return n;
+}
+
+/** Puts the per-dish table tags back after edit_order, and tags a new batch for `forTable`. */
+export async function restoreItemTables(orderId: string, before: OrderDoc['items'], tagBatch?: { batch: number; forTable: number | null }) {
+  const byTable = new Map<number, string[]>();
+  before.forEach(i => {
+    if (i.tableNumber) byTable.set(i.tableNumber, [...(byTable.get(i.tableNumber) || []), i._id]);
+  });
+  for (const [table, ids] of byTable) {
+    const { error } = await db().from('order_items').update({ table_number: table }).eq('order_id', orderId).in('id', ids);
+    if (error) console.error('Could not keep the dish tables:', error.message);
+  }
+  if (tagBatch?.forTable) {
+    const { error } = await db().from('order_items').update({ table_number: tagBatch.forTable })
+      .eq('order_id', orderId).eq('batch_number', tagBatch.batch).is('table_number', null);
+    if (error) console.error('Could not tag the dishes with their table:', error.message);
+  }
+}
+
+/** Tables merged into each main table right now: { 102: [1101], ... } */
+export async function joinedTablesByMain(restaurantId: string): Promise<Map<number, number[]>> {
+  const rows = must(await db().from('restaurant_tables').select('table_number, merged_into')
+    .eq('restaurant_id', restaurantId).not('merged_into', 'is', null).order('table_number')) as any[];
+  const map = new Map<number, number[]>();
+  rows.forEach(r => map.set(Number(r.merged_into), [...(map.get(Number(r.merged_into)) || []), Number(r.table_number)]));
+  return map;
+}

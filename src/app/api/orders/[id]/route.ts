@@ -3,7 +3,7 @@ import { rpc } from '@/server/db';
 import { getOrder, getOrderRow } from '@/server/data';
 import { ApiError, json, readBody, route } from '@/server/http';
 import { orderDoc } from '@/server/mappers';
-import { mergeOrderItems } from '@/server/orders';
+import { checkForTable, mergeOrderItems, restoreItemTables } from '@/server/orders';
 import { cancellationMessages, recordCancellations } from '@/server/cancellations';
 import { broadcast, orderMessages } from '@/server/realtime';
 import { toPositiveInt } from '@/server/validate';
@@ -55,6 +55,9 @@ export const PUT = route(async (req, { id }) => {
   const customerCount = toPositiveInt(body.customerCount, { min: 1, max: 100 });
   if (customerCount) p.customer_count = customerCount;
 
+  // Merged tables: new dishes are for the table the captain is ordering from
+  const forTable = await checkForTable(ctx.restaurantId, order.tableNumber, body.forTable);
+
   try {
     await rpc('edit_order', { p });
   } catch (err) {
@@ -64,6 +67,7 @@ export const PUT = route(async (req, { id }) => {
     throw err;
   }
 
+  await restoreItemTables(order._id, order.items, p.batch_count ? { batch: Number(p.batch_count), forTable } : undefined);
   const updated = (await getOrder(order._id, ctx.restaurantId))!;
   // Dishes taken off while editing are cancellations too: record them and tell the kitchen
   await recordCancellations(ctx, order, removed, 'Removed while editing the order', false);

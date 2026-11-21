@@ -65,6 +65,7 @@ function KitchenCard({ order, onStatusChange }) {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <div style={{ flex: 1 }}>
           <span style={{ fontWeight: 700, fontSize: '0.93rem', ...style.name }}>{item.name}</span>
+          {item.tableNumber && item.tableNumber !== order.tableNumber && (<span style={{ marginLeft: 6, fontSize: 11, fontWeight: 800, color: '#fff', background: '#C05621', borderRadius: 4, padding: '1px 6px', verticalAlign: 'middle' }}>for T{tableLabel(item.tableNumber)}</span>)}
           {item.notes && (
             <div style={{
               fontSize: 11, fontStyle: 'italic', marginTop: 3,
@@ -108,7 +109,7 @@ function KitchenCard({ order, onStatusChange }) {
               </div>
             ) : (
               <div style={{ fontWeight: 800, fontSize: '1rem', color: headerStyle.text }}>
-                Table T{tableLabel(order.tableNumber)}
+                Table T{[order.tableNumber, ...new Set(order.items.map(i => i.tableNumber).filter(n => n && n !== order.tableNumber))].map(tableLabel).join(' + T')}
               </div>
             )}
             <div style={{ fontSize: 12, color: '#718096', marginTop: 2 }}>

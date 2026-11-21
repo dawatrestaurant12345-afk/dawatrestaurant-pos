@@ -66,6 +66,12 @@ export async function billOrder({ orderId, restaurant, paymentMode, discount, us
   const chosen = discount === undefined ? await todaysDiscount(restaurant.id) : normaliseDiscount(discount);
   const totals = computeTotals(subtotal, gstRate, billDiscount(subtotal, chosen));
 
+  // Tables merged into this one are freed by billing, so note them first ("1.2 + 11.1")
+  const joinedTables = order.tableNumber
+    ? ((await db().from('restaurant_tables').select('table_number').eq('restaurant_id', restaurant.id)
+        .eq('merged_into', order.tableNumber).order('table_number')).data || []).map(t => Number(t.table_number))
+    : [];
+
   let result: { bill_id: string };
   try {
     result = await rpc('bill_order', {
@@ -90,12 +96,13 @@ export async function billOrder({ orderId, restaurant, paymentMode, discount, us
     throw sqlError(err);
   }
 
-  // How the discount was given (10 % / ₹100) and why, for the receipt and reports
-  if (chosen && totals.discountAmount > 0) {
-    const { error } = await db().from('bills')
-      .update({ discount_type: chosen.type, discount_value: chosen.value, discount_reason: chosen.reason })
-      .eq('id', result.bill_id);
-    if (error) console.error('Could not save the discount details:', error.message);
+  // How the discount was given (10 % / ₹100) and why, and the merged tables, for the receipt
+  const extra: Record<string, unknown> = {};
+  if (chosen && totals.discountAmount > 0) Object.assign(extra, { discount_type: chosen.type, discount_value: chosen.value, discount_reason: chosen.reason });
+  if (joinedTables.length) extra.joined_tables = joinedTables;
+  if (Object.keys(extra).length) {
+    const { error } = await db().from('bills').update(extra).eq('id', result.bill_id);
+    if (error) console.error('Could not save the bill details:', error.message);
   }
 
   const bill = await getBill(result.bill_id, restaurant.id);

@@ -4,7 +4,7 @@ import { db, must, rpc } from '@/server/db';
 import { getOrder, getOrderRow } from '@/server/data';
 import { ApiError, isUuid, json, readBody, route } from '@/server/http';
 import { orderDoc } from '@/server/mappers';
-import { cancelOrderItems } from '@/server/orders';
+import { cancelOrderItems, restoreItemTables } from '@/server/orders';
 import { broadcast, orderMessages, staffMessage } from '@/server/realtime';
 
 // Admin / manager only: cancel dishes the guest no longer wants, or the whole order.
@@ -48,6 +48,7 @@ export const POST = route(async (req, { id }) => {
     }
   }
 
+  if (items.length) await restoreItemTables(order._id, order.items);
   const closed = items.length === 0;
   await recordCancellations(ctx, order, removed, reason, closed);
   const updated = (await getOrder(order._id, ctx.restaurantId))!;

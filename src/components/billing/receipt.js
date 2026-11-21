@@ -30,7 +30,7 @@ export const receiptBillNo = (bill) => bill.dailyBillNumber ?? bill.billNumber;
 
 const tableLine = (bill) => (bill.orderType === 'takeaway'
   ? ['Parcel', bill.takeawayToken || `#${bill.orderNumber}`]
-  : ['Table No', bill.tableNumber != null ? tableLabel(bill.tableNumber) : '-']);
+  : ['Table No', bill.tableNumber != null ? [bill.tableNumber, ...(bill.joinedTables || [])].map(tableLabel).join(' + ') : '-']);
 
 // The same dish ordered in several rounds (batches) is printed as one line, like a POS bill.
 export function groupBillItems(items = []) {
