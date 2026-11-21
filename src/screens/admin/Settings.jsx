@@ -6,6 +6,7 @@ import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
 import PasswordInput from '../../components/shared/PasswordInput';
 import DiscountDays from './DiscountDays';
+import KitchenPrinter from './KitchenPrinter';
 
 const FIELDS = [
   { key: 'name', label: 'Restaurant Name', placeholder: 'As printed on the bill', required: true },
@@ -107,6 +108,7 @@ export default function Settings() {
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
           <DiscountDays />
+          <KitchenPrinter />
           <form className="card" onSubmit={changePassword}>
             <h3 style={{ fontFamily: 'Inter', fontWeight: 700, fontSize: '1rem', marginBottom: 16 }}>Change My Password</h3>
             <div className="form-group">

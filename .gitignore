@@ -12,3 +12,8 @@ coverage/
 # Local build bundles
 *.zip
 .claude/
+# KOT print program
+print-agent/config.json
+print-agent/agent.log
+print-agent/agent.old.log
+print-agent/fake-prints/

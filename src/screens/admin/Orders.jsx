@@ -8,6 +8,7 @@ import { useNavigate } from '@/lib/router';
 import CancelDishModal from '../../components/shared/CancelDishModal';
 import { BanknoteIcon, CreditCardIcon, SmartphoneIcon, XIcon } from 'lucide-react';
 import { tableLabel } from '@/lib/tables';
+import { useSocket } from '../../context/SocketContext';
 
 const PAYMENT_OPTIONS = [
   { mode: 'cash', label: 'Cash' },
@@ -24,6 +25,7 @@ const STATUS_COLORS = {
 
 export default function Orders() {
   const navigate = useNavigate();
+  const socket = useSocket();
   const [orders, setOrders] = useState([]);
   const [filter, setFilter] = useState('active');
   const [typeFilter, setTypeFilter] = useState('all'); // 'all' | 'dine_in' | 'takeaway'
@@ -37,9 +39,29 @@ export default function Orders() {
     const query = filter === 'active' ? '?active=true' : filter !== 'all' ? `?status=${filter}` : '';
     const res = await axios.get(`/api/orders${query}`);
     setOrders(res.data);
+    // keep the open order panel in step (KOT status, items)
+    setSelected(prev => (prev ? res.data.find(o => o._id === prev._id) || prev : prev));
   };
 
   useEffect(() => { load(); }, [filter]);
+
+  // KOT printed / waiting comes back from the print program: refresh the list
+  useEffect(() => {
+    if (!socket) return;
+    const onKot = () => load();
+    socket.on('kot-updated', onKot);
+    return () => socket.off('kot-updated', onKot);
+  }, [socket, filter]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const reprintKot = async (order) => {
+    try {
+      const res = await axios.post(`/api/orders/${order._id}/kot`);
+      toast.success(res.data.message);
+      setTimeout(load, 3000);
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Could not reprint the KOT');
+    }
+  };
 
   // Cancelled dishes of the open order (what, how many, why, who)
   useEffect(() => {
@@ -216,7 +238,12 @@ export default function Orders() {
                               Bill
                             </button>
                           )}
-                          {o.billRequested && <span className="badge badge-orange" title="Customer asked for the bill">Bill requested</span>}
+                          {o.kot && (
+                            <span className={`badge ${o.kot.status === 'printed' ? 'badge-green' : 'badge-yellow'}`}
+                              title={o.kot.status === 'printed' ? 'KOT printed in the kitchen' : (o.kot.lastError || 'KOT waiting for the printer')}>
+                              {o.kot.status === 'printed' ? 'KOT ✓' : 'KOT waiting…'}
+                            </span>
+                          )}
                           <button className="btn btn-sm btn-danger" title="Cancel the whole order" onClick={() => setCancelTarget({ order: o, wholeOrder: true })}><XIcon size={16} /></button>
                         </div>
                       )}
@@ -292,6 +319,18 @@ export default function Orders() {
                   ))}
                 </div>
               )}
+              <div style={{ background: '#F7FAFC', border: '1px solid #E2E8F0', borderRadius: 8, padding: '8px 12px', marginBottom: 14, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, fontSize: 13 }}>
+                <span>
+                  <strong>Kitchen KOT: </strong>
+                  {!selected.kot ? <span className="text-muted">not printed</span>
+                    : selected.kot.status === 'printed'
+                      ? <span style={{ color: '#276749', fontWeight: 600 }}>printed{selected.kot.printedAt ? ` ${new Date(selected.kot.printedAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}` : ''} ✓</span>
+                      : <span style={{ color: '#B7791F', fontWeight: 600 }}>waiting{selected.kot.lastError ? ` · ${selected.kot.lastError}` : '…'}</span>}
+                </span>
+                {selected.items.length > 0 && (
+                  <button className="btn btn-ghost btn-sm" onClick={() => reprintKot(selected)}>Reprint KOT</button>
+                )}
+              </div>
               <hr style={{ margin: '14px 0', borderColor: '#E2E8F0' }} />
               <div className="flex-between font-bold" style={{ marginBottom: 16 }}>
                 <span>Total</span><span style={{ color: '#FF6B35', fontSize: '1.1rem' }}>₹{selected.totalAmount}</span>
