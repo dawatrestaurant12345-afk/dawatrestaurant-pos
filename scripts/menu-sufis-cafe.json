@@ -1,0 +1,209 @@
+{
+  "note": "Sufi's Cafe menu from the client's PDFs (cafe_manu_menu_green.pdf + food_menu.pdf, Nov 2026). Prices in INR. Combined lines like 'Vanilla / Chocolate' are split into one dish per flavour. Load with: npm run import-menu -- --replace --apply",
+  "categories": [
+    {
+      "name": "Hot Coffee", "icon": "☕",
+      "items": [
+        ["Espresso", 130, ""],
+        ["Hot Americano", 160, ""],
+        ["Cappuccino", 220, ""],
+        ["Latte", 240, ""],
+        ["Cafe Mocha", 240, ""],
+        ["Nutella Latte", 260, ""],
+        ["Affogato", 220, ""],
+        ["Hot Matcha Latte", 260, ""],
+        ["Caramel Latte", 240, "Flavour latte"],
+        ["Irish Latte", 240, "Flavour latte"],
+        ["Tiramisu Latte", 240, "Flavour latte"],
+        ["Hazelnut Latte", 240, "Flavour latte"]
+      ]
+    },
+    {
+      "name": "Espresso Drinks", "icon": "🧊",
+      "items": [
+        ["Iced Americano", 160, ""],
+        ["Iced Latte", 240, ""],
+        ["Tiramisu Dalgona", 260, ""],
+        ["Espresso Tonic", 260, ""],
+        ["Orange & Mint Espresso", 220, ""]
+      ]
+    },
+    {
+      "name": "Cold Coffee", "icon": "🥤",
+      "items": [
+        ["Cold Coffee", 220, ""],
+        ["Cold Coffee with Ice Cream", 240, ""],
+        ["Hazelnut Cold Coffee", 240, ""],
+        ["Brownie Cold Coffee", 260, ""],
+        ["Caramel Cold Coffee", 240, ""],
+        ["Tiramisu Cold Coffee", 240, ""]
+      ]
+    },
+    {
+      "name": "In-House Cold Brew", "icon": "🫙",
+      "items": [
+        ["Cold Brew", 240, ""],
+        ["Cold Brew with Red Bull", 310, ""],
+        ["Cold Brew with Tonic", 310, ""],
+        ["Cold Brew with Juice", 260, ""],
+        ["Italian Stallion", 280, ""]
+      ]
+    },
+    {
+      "name": "Manual Brew", "icon": "🫖",
+      "items": [
+        ["Pour Over", 320, "Hot or cold: tell us how you like it"],
+        ["AeroPress", 320, "Hot or cold: tell us how you like it"],
+        ["French Press", 320, "Hot or cold: tell us how you like it"]
+      ]
+    },
+    {
+      "name": "Frappé", "icon": "🍦",
+      "items": [
+        ["Oreo Frappé", 280, ""],
+        ["Biscoff Frappé", 320, ""],
+        ["Brownie Blast Frappé", 320, ""],
+        ["Hazelnut Mud Frappé", 260, ""],
+        ["KitKat Frappé", 300, ""],
+        ["Double Chocolate Frappé", 320, ""]
+      ]
+    },
+    {
+      "name": "Matcha Special", "icon": "🍵",
+      "items": [
+        ["Classic Matcha Latte", 280, ""],
+        ["The Berry Matcha", 320, ""],
+        ["Matcha Honey Lemon Tonic", 320, ""],
+        ["Strawberry Matcha Latte", 320, ""]
+      ]
+    },
+    {
+      "name": "Hot Chocolate", "icon": "🍫",
+      "items": [
+        ["Classic Hot Chocolate", 220, ""],
+        ["White Hot Chocolate", 220, ""],
+        ["Caramel Hot Chocolate", 240, "Flavour hot chocolate"],
+        ["Irish Hot Chocolate", 240, "Flavour hot chocolate"],
+        ["Tiramisu Hot Chocolate", 240, "Flavour hot chocolate"],
+        ["Hazelnut Hot Chocolate", 240, "Flavour hot chocolate"]
+      ]
+    },
+    {
+      "name": "Iced Tea", "icon": "🧋",
+      "items": [
+        ["Lemon & Mint Iced Tea", 240, ""],
+        ["Peach Iced Tea", 240, ""],
+        ["Long Island Tea (LIT)", 260, "Non-alcoholic"]
+      ]
+    },
+    {
+      "name": "Mocktails", "icon": "🍹",
+      "items": [
+        ["Classic Mojito", 220, ""],
+        ["Green Apple Mojito", 240, ""],
+        ["Strawberry Mojito", 240, ""],
+        ["Blueberry Mojito", 240, ""],
+        ["Orange Mojito", 240, ""],
+        ["Blue Lagoon", 220, ""],
+        ["Tropical Mojito", 240, ""],
+        ["Colorado Bulldog", 280, ""],
+        ["Spicy Guava", 240, ""],
+        ["Pina Colada", 260, ""],
+        ["Maldivian Beauty", 280, ""],
+        ["Strawberry Heaven", 240, ""],
+        ["Fruit Punch", 230, ""],
+        ["Bartender Special", 380, ""]
+      ]
+    },
+    {
+      "name": "Milkshakes", "icon": "🥛",
+      "items": [
+        ["Vanilla Shake", 240, ""],
+        ["Chocolate Shake", 240, ""],
+        ["Oreo Bar Shake", 260, ""],
+        ["KitKat Blast Shake", 280, ""],
+        ["Snickers Shake", 280, ""],
+        ["Brownie with Nutella Shake", 320, ""],
+        ["Mango Shake", 280, ""],
+        ["Strawberry Shake", 280, ""],
+        ["Honey Banana Shake", 300, ""]
+      ]
+    },
+    {
+      "name": "Smoothies", "icon": "🍓",
+      "items": [
+        ["Strawberry & Mint Smoothie", 240, ""],
+        ["Mix Fruit Smoothie", 240, ""],
+        ["Kiwi Fantasy Smoothie", 230, ""],
+        ["Kaju Banana Smoothie", 260, ""]
+      ]
+    },
+    {
+      "name": "Burgers", "icon": "🍔",
+      "items": [
+        ["Veg Burger", 160, ""],
+        ["Veg Cheese Burger", 210, ""],
+        ["Schezwan Burger", 180, ""],
+        ["Peri Peri Cheese Burger", 180, ""],
+        ["Tandoori Burger", 210, ""]
+      ]
+    },
+    {
+      "name": "Sandwiches", "icon": "🥪",
+      "items": [
+        ["Dhamal Sandwich", 260, ""],
+        ["Veg Cheese Grill Sandwich", 300, ""],
+        ["Cheese Chili Corn Sandwich", 280, ""],
+        ["Smokey Paneer Sandwich", 320, ""]
+      ]
+    },
+    {
+      "name": "Frankie", "icon": "🌯",
+      "items": [
+        ["Veg Frankie", 140, ""],
+        ["Veg Cheese Frankie", 180, ""],
+        ["Kabab Frankie", 170, ""],
+        ["Paneer Schezwan Frankie", 220, ""],
+        ["Wefar Frankie", 180, ""],
+        ["Chinese Punch Frankie", 190, ""]
+      ]
+    },
+    {
+      "name": "Garlic Bread", "icon": "🥖",
+      "items": [
+        ["Garlic Bread", 180, ""],
+        ["Cheese Chili Garlic Bread", 250, ""],
+        ["Cheese Corn Garlic Bread", 280, ""],
+        ["Cheese Paneer Garlic Bread", 310, ""]
+      ]
+    },
+    {
+      "name": "Pizza", "icon": "🍕",
+      "items": [
+        ["Margherita Pizza", 250, ""],
+        ["Suprimo Pizza", 270, ""],
+        ["Italiano Pizza", 290, ""],
+        ["American Garden Pizza", 340, ""],
+        ["Chili Manchurian Pizza", 290, ""],
+        ["Mexican Pizza", 320, ""],
+        ["Tandoori Paneer Pizza", 350, ""]
+      ]
+    },
+    {
+      "name": "Fries", "icon": "🍟",
+      "items": [
+        ["French Fries", 170, "Regular or salted"],
+        ["Peri Peri Fries", 190, ""],
+        ["Cheese Fries", 210, ""]
+      ]
+    },
+    {
+      "name": "Toast", "icon": "🍞",
+      "items": [
+        ["Paneer Chilli Toast", 250, ""],
+        ["Italian Toast", 230, ""],
+        ["Corn Toast", 240, ""]
+      ]
+    }
+  ]
+}
