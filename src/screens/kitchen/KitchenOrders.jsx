@@ -6,6 +6,7 @@ import toast from 'react-hot-toast';
 import { playChime, useSocket } from '../../context/SocketContext';
 import { CircleCheckIcon, RefreshCwIcon } from 'lucide-react';
 import { tableLabel } from '@/lib/tables';
+import Loader from '../../components/shared/Loader';
 
 const STATUS_FLOW = {
   pending: { next: 'accepted', label: 'Accept', color: '#3182ce', bg: '#ebf8ff', border: '#bee3f8' },
@@ -245,12 +246,18 @@ const uniqueById = (list) => {
 
 export default function KitchenOrders() {
   const [rawOrders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
   const orders = uniqueById(rawOrders);
   const [filter, setFilter] = useState('active');
   const socket = useSocket();
 
   const load = async () => {
-    const res = await axios.get('/api/orders?active=true');
+    let res;
+    try {
+      res = await axios.get('/api/orders?active=true');
+    } finally {
+      setLoading(false);
+    }
     const active = res.data.filter(o => !['completed', 'cancelled', 'served', 'awaiting'].includes(o.status));
     setOrders(uniqueById(active));
   };
@@ -370,7 +377,9 @@ export default function KitchenOrders() {
       </div>
 
       <div style={{ padding: 20, background: '#F7F8FA', minHeight: 'calc(100vh - 70px)' }}>
-        {orders.length === 0 ? (
+        {loading ? (
+          <Loader label="Loading orders…" />
+        ) : orders.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '80px 20px', color: '#718096' }}>
             <div style={{ fontSize: '4rem', marginBottom: 16 }}><CircleCheckIcon size={64} strokeWidth={1.5} /></div>
             <h2 style={{ fontFamily: 'Inter', fontWeight: 700 }}>No Active Orders</h2>

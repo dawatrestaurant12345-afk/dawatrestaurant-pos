@@ -9,6 +9,7 @@ const PAYMENT_COLORS = { CASH: '#38a169', UPI: '#3182ce', CARD: '#805ad5' };
 import { useAuth } from '../../context/AuthContext';
 import { CircleCheckIcon, ClipboardListIcon, IndianRupeeIcon, TrophyIcon } from 'lucide-react';
 import { tableLabel } from '@/lib/tables';
+import Loader from '../../components/shared/Loader';
 
 export default function Reports() {
   const { restaurant } = useAuth();
@@ -16,15 +17,16 @@ export default function Reports() {
   const [tab, setTab] = useState('daily');
   const [daily, setDaily] = useState(null);
   const [monthly, setMonthly] = useState(null);
+  const [reportLoading, setReportLoading] = useState(true);
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
   const [year, setYear] = useState(new Date().getFullYear());
 
   useEffect(() => {
-    if (tab === 'daily') {
-      axios.get(`/api/reports/daily?date=${date}`).then(r => setDaily(r.data));
-    } else {
-      axios.get(`/api/reports/monthly?year=${year}`).then(r => setMonthly(r.data));
-    }
+    setReportLoading(true);
+    const req = tab === 'daily'
+      ? axios.get(`/api/reports/daily?date=${date}`).then(r => setDaily(r.data))
+      : axios.get(`/api/reports/monthly?year=${year}`).then(r => setMonthly(r.data));
+    req.catch(() => {}).finally(() => setReportLoading(false));
   }, [tab, date, year]);
 
   // How the day's bills were paid (set per bill from Orders → payment button)
@@ -80,7 +82,7 @@ export default function Reports() {
                 <input type="date" className="form-input" style={{ width: 200 }} value={date} onChange={e => setDate(e.target.value)} />
               </div>
             </div>
-            {daily && (
+            {reportLoading ? <Loader label="Loading report…" /> : daily && (
               <>
                 <div className="stat-grid">
                   <div className="stat-card">
@@ -173,7 +175,8 @@ export default function Reports() {
           </div>
         )}
 
-        {tab === 'monthly' && monthly && (
+        {tab === 'monthly' && reportLoading && <Loader label="Loading report…" />}
+        {tab === 'monthly' && !reportLoading && monthly && (
           <div>
             <div className="card mb-16">
               <div className="flex-gap">

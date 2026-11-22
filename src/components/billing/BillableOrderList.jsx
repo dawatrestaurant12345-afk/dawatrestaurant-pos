@@ -3,6 +3,7 @@
 import React from 'react';
 import { ClipboardListIcon } from 'lucide-react';
 import { tableLabel } from '@/lib/tables';
+import Loader from '../../components/shared/Loader';
 
 // Open orders waiting for a bill. Tables that tapped "Call for Bill" are listed first.
 export const sortForBilling = (orders) => [...orders].sort((a, b) => {
@@ -11,7 +12,8 @@ export const sortForBilling = (orders) => [...orders].sort((a, b) => {
   return new Date(b.createdAt) - new Date(a.createdAt);
 });
 
-export default function BillableOrderList({ orders, selectedId, onSelect }) {
+export default function BillableOrderList({ orders, selectedId, onSelect, loading = false }) {
+  if (loading) return <div className="card"><Loader compact label="Loading orders…" /></div>;
   if (orders.length === 0) {
     return (
       <div className="empty-state card">

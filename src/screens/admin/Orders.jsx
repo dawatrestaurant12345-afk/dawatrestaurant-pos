@@ -9,6 +9,7 @@ import CancelDishModal from '../../components/shared/CancelDishModal';
 import { BanknoteIcon, CreditCardIcon, SmartphoneIcon, XIcon } from 'lucide-react';
 import { tableLabel } from '@/lib/tables';
 import { useSocket } from '../../context/SocketContext';
+import Loader from '../../components/shared/Loader';
 
 const PAYMENT_OPTIONS = [
   { mode: 'cash', label: 'Cash' },
@@ -27,6 +28,7 @@ export default function Orders() {
   const navigate = useNavigate();
   const socket = useSocket();
   const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('active');
   const [typeFilter, setTypeFilter] = useState('all'); // 'all' | 'dine_in' | 'takeaway'
   const [selected, setSelected] = useState(null);
@@ -37,7 +39,12 @@ export default function Orders() {
 
   const load = async () => {
     const query = filter === 'active' ? '?active=true' : filter !== 'all' ? `?status=${filter}` : '';
-    const res = await axios.get(`/api/orders${query}`);
+    let res;
+    try {
+      res = await axios.get(`/api/orders${query}`);
+    } finally {
+      setLoading(false);
+    }
     setOrders(res.data);
     // keep the open order panel in step (KOT status, items)
     setSelected(prev => (prev ? res.data.find(o => o._id === prev._id) || prev : prev));
@@ -183,7 +190,9 @@ export default function Orders() {
                 </tr>
               </thead>
               <tbody>
-                {displayedOrders.length === 0 && (
+                {loading ? (
+                  <tr><td colSpan={8}><Loader label="Loading orders…" /></td></tr>
+                ) : displayedOrders.length === 0 && (
                   <tr><td colSpan={8} className="text-center text-muted" style={{ padding: 40 }}>No orders found</td></tr>
                 )}
                 {displayedOrders.map(o => (

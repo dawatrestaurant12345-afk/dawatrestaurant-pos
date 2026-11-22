@@ -8,10 +8,12 @@ import { ArmchairIcon, CircleCheckIcon, CircleDotIcon, XIcon } from 'lucide-reac
 import TableSectionSelect, { useTableSection } from '../../components/shared/TableSectionSelect';
 import MergeTablesModal from '../../components/shared/MergeTablesModal';
 import { TABLE_SECTIONS, sectionLabel, tableLabel } from '../../lib/tables';
+import Loader from '../../components/shared/Loader';
 
 export default function Tables() {
   const socket = useSocket();
   const [tables, setTables] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [showAddModal, setShowAddModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [editTable, setEditTable] = useState(null);
@@ -22,8 +24,12 @@ export default function Tables() {
   const [form, setForm] = useState({ tableNumber: '', capacity: 4, section: 'ac' });
 
   const load = async () => {
-    const res = await axios.get('/api/tables');
-    setTables(res.data);
+    try {
+      const res = await axios.get('/api/tables');
+      setTables(res.data);
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => { load(); }, []);
@@ -132,7 +138,8 @@ export default function Tables() {
         <div className="card">
           <h3 style={{ marginBottom: 20, fontSize: '1rem', fontFamily: 'Inter', fontWeight: 700 }}>{sectionLabel(section)} Block</h3>
           <div className="table-grid">
-            {shown.length === 0 && <p className="text-muted">No {sectionLabel(section)} tables yet.</p>}
+            {loading && <div style={{ gridColumn: '1/-1' }}><Loader label="Loading tables…" /></div>}
+            {!loading && shown.length === 0 && <p className="text-muted">No {sectionLabel(section)} tables yet.</p>}
             {shown.map(t => (
               <div key={t._id} className={`table-card ${t.status}`}>
                 <div style={{ fontSize: 11, color: '#718096', marginBottom: 4 }}>TABLE</div>

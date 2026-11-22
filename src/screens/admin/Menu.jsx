@@ -5,6 +5,7 @@ import axios from 'axios';
 import toast from 'react-hot-toast';
 import DigitalMenuQRModal from '../../components/shared/DigitalMenuQRModal';
 import { Trash2Icon, UtensilsCrossedIcon, XIcon } from 'lucide-react';
+import Loader, { SkeletonCards } from '../../components/shared/Loader';
 
 export const VegBadge = ({ isVeg, size = 16 }) => {
   const dotSize = Math.round(size * 0.44);
@@ -48,6 +49,7 @@ const emptyForm = {
 
 export default function Menu() {
   const [items, setItems] = useState([]);
+  const [menuLoading, setMenuLoading] = useState(true);
   const [categories, setCategories] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [showCategoryModal, setShowCategoryModal] = useState(false);
@@ -70,6 +72,8 @@ export default function Menu() {
       setItems(res.data || []);
     } catch (err) {
       console.warn('Failed to load menu items:', err.message);
+    } finally {
+      setMenuLoading(false);
     }
   };
 
@@ -325,6 +329,7 @@ export default function Menu() {
         </div>
 
         {/* Menu Items Grid */}
+        {menuLoading ? <SkeletonCards count={9} height={170} minWidth={280} label="Loading dishes…" /> : (<>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 16 }}>
           {filtered.map(item => (
             <div
@@ -405,6 +410,7 @@ export default function Menu() {
             <p>No dishes found matching your criteria</p>
           </div>
         )}
+        </>)}
       </div>
 
       {/* CATEGORY MANAGER MODAL */}

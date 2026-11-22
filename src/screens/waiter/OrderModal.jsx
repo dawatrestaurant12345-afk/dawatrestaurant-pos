@@ -9,6 +9,7 @@ import { useMenuCategories } from '../../components/shared/useMenuCategories';
 import CancelDishModal from '../../components/shared/CancelDishModal';
 import { ShoppingCartIcon, XIcon } from 'lucide-react';
 import { tableLabel } from '@/lib/tables';
+import Loader, { SkeletonCards } from '../../components/shared/Loader';
 
 // An order can list a dish in several batches; the cart shows it as one line with the total quantity
 const cartFromOrder = (order) => {
@@ -34,13 +35,17 @@ export default function OrderModal({ table, onClose, onSuccess }) {
   const [noteText, setNoteText] = useState('');
   const [existingOrder, setExistingOrder] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [menuLoading, setMenuLoading] = useState(true);
+  const [orderLoading, setOrderLoading] = useState(table.status === 'occupied');
   const [mobileCartOpen, setMobileCartOpen] = useState(false);
   const [cancelTarget, setCancelTarget] = useState(null); // { dish } | { wholeOrder: true }
   // Categories from Admin → Menu, in menu order
   const { categoryTabs, categoryColor, sortByMenu } = useMenuCategories(menuItems);
 
   useEffect(() => {
-    axios.get('/api/menu?available=true').then(r => setMenuItems(r.data));
+    axios.get('/api/menu?available=true').then(r => setMenuItems(r.data))
+      .catch(() => toast.error('Could not load the menu'))
+      .finally(() => setMenuLoading(false));
     // Load existing order if table is occupied
     if (table.status === 'occupied') {
       axios.get(`/api/orders?active=true`).then(r => {
@@ -49,7 +54,7 @@ export default function OrderModal({ table, onClose, onSuccess }) {
           setExistingOrder(found);
           setCart(cartFromOrder(found));
         }
-      });
+      }).finally(() => setOrderLoading(false));
     }
   }, [table]);
 
@@ -215,6 +220,7 @@ export default function OrderModal({ table, onClose, onSuccess }) {
           </div>
 
           <div style={{ flex: 1, overflowY: 'auto', padding: 16 }}>
+            {menuLoading ? <SkeletonCards count={9} height={132} label="Loading menu…" /> : (<>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 12 }}>
               {filtered.map(item => {
                 const inCart = cart.find(c => c.name === item.name);
@@ -249,6 +255,7 @@ export default function OrderModal({ table, onClose, onSuccess }) {
               })}
             </div>
             {filtered.length === 0 && <div className="empty-state"><p>No items found</p></div>}
+            </>)}
           </div>
         </div>
 
@@ -275,7 +282,9 @@ export default function OrderModal({ table, onClose, onSuccess }) {
           </div>
 
           <div style={{ flex: 1, overflowY: 'auto', padding: 16 }}>
-            {cart.length === 0 ? (
+            {orderLoading ? (
+              <Loader compact label="Loading order…" />
+            ) : cart.length === 0 ? (
               <div className="empty-state" style={{ padding: '40px 20px' }}>
                 <div className="icon"><ShoppingCartIcon size={40} strokeWidth={1.5} /></div>
                 <p className="text-sm">No items added yet.<br />Select from menu.</p>
@@ -328,7 +337,7 @@ export default function OrderModal({ table, onClose, onSuccess }) {
             <div className="flex-between font-bold" style={{ fontSize: '1rem', marginBottom: 16 }}>
               <span>Total</span><span style={{ color: '#FF6B35' }}>₹{cartTotal + Math.round(cartTotal * gstRate / 100)}</span>
             </div>
-            <button className="btn btn-primary w-full btn-lg" onClick={handleSubmit} disabled={loading || cart.length === 0}>
+            <button className="btn btn-primary w-full btn-lg" onClick={handleSubmit} disabled={loading || orderLoading || cart.length === 0}>
               {loading ? 'Sending...' : existingOrder ? 'Update Order' : 'Send to Kitchen'}
             </button>
             {existingOrder && canCancel && (

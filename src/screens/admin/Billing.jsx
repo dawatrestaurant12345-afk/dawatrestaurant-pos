@@ -23,6 +23,7 @@ export default function Billing() {
   const { restaurant } = useAuth();
   const socket = useSocket();
   const [orders, setOrders] = useState([]);
+  const [ordersLoading, setOrdersLoading] = useState(true);
   const [bills, setBills] = useState([]);
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [lastBill, setLastBill] = useState(null);
@@ -37,6 +38,8 @@ export default function Billing() {
       setSelectedOrder(prev => (prev ? billable.find(o => o._id === prev._id) || null : prev));
     } catch {
       toast.error('Could not load orders');
+    } finally {
+      setOrdersLoading(false);
     }
   }, []);
 
@@ -100,6 +103,7 @@ export default function Billing() {
             <div>
               <h3 style={{ fontFamily: 'Inter', fontWeight: 700, fontSize: '1rem', marginBottom: 14 }}>Select Order / Parcel</h3>
               <BillableOrderList
+                loading={ordersLoading}
                 orders={orders}
                 selectedId={selectedOrder?._id}
                 onSelect={(o) => { setSelectedOrder(o); setLastBill(null); }}
