@@ -64,7 +64,7 @@ export default async function PrivacyPage() {
         </p>
 
         <div className="dm-footer" style={{ paddingTop: 28 }}>
-          <div className="dm-footer-powered"><span>Powered by <strong>NoorTechnolab</strong></span></div>
+          <div className="dm-footer-powered"><span>Powered by <a href="https://www.noortechnolab.online/" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'none' }}><strong>NoorTechnolab</strong></a></span></div>
         </div>
       </div>
     </div>

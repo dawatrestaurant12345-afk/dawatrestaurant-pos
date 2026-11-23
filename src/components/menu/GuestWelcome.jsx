@@ -136,7 +136,7 @@ export default function GuestWelcome({ name, links }) {
         </ul>
 
         <footer className="gw-footer">
-          <span>Powered by <strong>NoorTechnolab</strong></span>
+          <span>Powered by <a href="https://www.noortechnolab.online/" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'none' }}><strong>NoorTechnolab</strong></a></span>
         </footer>
       </div>
 

@@ -279,7 +279,7 @@ export default function DigitalMenu({ viewOnly = true }) {
             Please tell us about any allergies.
           </p>
           <a className="dm-footer-link" href="/privacy">Privacy Policy</a>
-          <div className="dm-footer-powered"><span>Powered by <strong>NoorTechnolab</strong></span></div>
+          <div className="dm-footer-powered"><span>Powered by <a href="https://www.noortechnolab.online/" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'none' }}><strong>NoorTechnolab</strong></a></span></div>
         </footer>
       </div>
     </div>
