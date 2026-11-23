@@ -135,12 +135,12 @@ export default function DigitalMenuQRModal({ restaurantName = "Dawat Restaurant"
     <div class="standee-card">
       <img src="/brand/dawat-hero.webp" class="logo" alt="Dawat Restaurant" />
       <div class="title">${restaurantName || "Dawat Restaurant"}</div>
-      <div class="tagline">COFFEE · COMFORT · CONNECTION</div>
+      <div class="tagline">AUTHENTIC MUGHLAI · TANDOOR · BIRYANI</div>
       <div class="qr-frame">
         <img src="${img}" alt="Scan for Digital Menu" />
       </div>
       <div class="scan-cta">SCAN FOR DIGITAL MENU</div>
-      <div class="subtext">Browse our live artisanal coffee & food menu</div>
+      <div class="subtext">Browse our live digital menu</div>
     </div>
   </body>
 </html>`);
@@ -175,7 +175,7 @@ export default function DigitalMenuQRModal({ restaurantName = "Dawat Restaurant"
               {restaurantName || "Dawat Restaurant"}
             </div>
             <div style={{ fontSize: 10, letterSpacing: '0.18em', color: '#C8A251', textTransform: 'uppercase', marginBottom: 14 }}>
-              COFFEE · COMFORT · CONNECTION
+              AUTHENTIC MUGHLAI · TANDOOR · BIRYANI
             </div>
 
             <div style={{
