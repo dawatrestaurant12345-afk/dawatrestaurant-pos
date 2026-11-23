@@ -5,15 +5,18 @@ import { ApiError, isUuid, json, readBody, route } from '@/server/http';
 import { MANUAL_STATUSES } from '@/server/orders';
 import { broadcast, orderMessages, staffMessage } from '@/server/realtime';
 
-// Update order status (kitchen / waiter / admin). Billing is the only way to complete an order.
+// Update order status (kitchen / waiter / manager / admin): preparing, ready, served...
+// Billing is the only way to complete an order, and cancelling goes through
+// POST /api/orders/:id/cancel (admin / manager only, records the reason, prints a CANCELLED KOT).
 export const PUT = route(async (req, { id }) => {
   const ctx = await requireStaff();
+  if (ctx.user.role === 'queue_manager') throw new ApiError(403, 'Not authorized');
   const { status } = await readBody(req);
+  if (status === 'cancelled') {
+    throw new ApiError(403, 'Only the admin or manager can cancel an order (use Cancel order).');
+  }
   if (!MANUAL_STATUSES.includes(status)) {
     throw new ApiError(400, status === 'completed' ? 'Generate the bill to complete an order' : 'Invalid status');
-  }
-  if (status === 'cancelled' && ctx.user.role === 'kitchen') {
-    throw new ApiError(403, 'Only a waiter or admin can cancel an order');
   }
   if (!isUuid(id)) throw new ApiError(404, 'Order not found or already closed');
 
