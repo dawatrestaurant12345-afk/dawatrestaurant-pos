@@ -248,7 +248,7 @@ $stream = $client.GetStream(); $stream.Write($data, 0, $data.Length); $stream.Fl
 2. On the manager PC, copy the **`print-agent`** folder from the GitHub repo
    (`dawatrestaurant12345-afk/Dawat-Restaurant-POS`) to **`C:\Dawat\print-agent`**.
 3. In that folder, copy **`config.example.json`** → **`config.json`** and open it in Notepad:
-   - `"posUrl"`: your live POS link, e.g. `"https://dawat-restaurant-pos.vercel.app"` (no `/` at the end)
+   - `"posUrl"`: your live POS link, e.g. `"https://www.dawatrestaurant-kheda.online"` (no `/` at the end)
    - `"printKey"`: paste the print key
    - leave the rest as it is → **Save**.
 4. **Test once:** in the folder, click the address bar, type `cmd`, press Enter, then run:
