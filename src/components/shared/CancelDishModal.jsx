@@ -6,7 +6,8 @@ import toast from 'react-hot-toast';
 import { XIcon } from 'lucide-react';
 import { tableLabel } from '@/lib/tables';
 
-export const CANCEL_REASONS = ['Customer changed mind', 'Wrong order', 'Item not available', 'Other'];
+export const CANCEL_REASONS = ['Customer changed mind', 'Wrong order', 'Item not available'];
+const CUSTOM = 'custom';
 
 // Waiter / admin: cancel a dish (or the whole order) the guest no longer wants.
 // The dish comes off the order and the bill, the kitchen is alerted, and the reason is recorded.
@@ -18,11 +19,12 @@ export default function CancelDishModal({ order, dish, wholeOrder = false, onClo
   const [saving, setSaving] = useState(false);
 
   const max = dish?.maxQuantity || 1;
-  const finalReason = reason === 'Other' ? other.trim() : reason;
+  // A quick reason, or the manager's own words typed in the box
+  const finalReason = reason === CUSTOM ? other.trim() : reason;
   const place = order.tableNumber ? `T-${tableLabel(order.tableNumber)}` : order.takeawayToken || 'Parcel';
 
   const submit = async () => {
-    if (!finalReason) { toast.error('Write the reason'); return; }
+    if (!finalReason) { toast.error('Choose a reason or write your own'); return; }
     setSaving(true);
     try {
       const res = await axios.post(`/api/orders/${order._id}/cancel`, wholeOrder
@@ -67,12 +69,20 @@ export default function CancelDishModal({ order, dish, wholeOrder = false, onClo
           <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 8 }}>Reason</div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
             {CANCEL_REASONS.map(r => (
-              <button key={r} type="button" className={`btn btn-sm ${reason === r ? 'btn-primary' : 'btn-ghost'}`} onClick={() => setReason(r)}>{r}</button>
+              <button key={r} type="button" aria-pressed={reason === r}
+                className={`btn btn-sm ${reason === r ? 'btn-primary' : 'btn-ghost'}`} onClick={() => setReason(r)}>{r}</button>
             ))}
           </div>
-          {reason === 'Other' && (
-            <input className="form-input" style={{ marginTop: 10 }} placeholder="Write the reason" value={other}
-              onChange={e => setOther(e.target.value)} maxLength={120} autoFocus />
+          <label htmlFor="cancel-own-reason" className="text-sm" style={{ display: 'block', fontWeight: 600, margin: '12px 0 6px' }}>
+            Or write your own reason
+          </label>
+          <input id="cancel-own-reason" className="form-input" placeholder="e.g. Took too long, guest left early…"
+            value={other} maxLength={120}
+            style={reason === CUSTOM ? { borderColor: 'var(--primary)', boxShadow: '0 0 0 2px var(--primary-light)' } : undefined}
+            onFocus={() => { if (other.trim()) setReason(CUSTOM); }}
+            onChange={e => { setOther(e.target.value); setReason(e.target.value.trim() ? CUSTOM : CANCEL_REASONS[0]); }} />
+          {reason === CUSTOM && (
+            <div className="text-sm text-muted" style={{ marginTop: 4 }}>Your own reason will be saved.</div>
           )}
         </div>
         <div className="modal-footer">
