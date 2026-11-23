@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import { useNavigate } from '@/lib/router';
@@ -99,12 +99,19 @@ export default function Takeaway() {
   const gstAmount = Math.round(subtotal * gstRate / 100);
   const totalAmount = subtotal + gstAmount;
 
+  // One key per send: a double tap or a retry after a lost answer is counted once
+  const sending = useRef(false);
+  const sendKey = useRef('');
+  const newKey = () => (globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`);
+  useEffect(() => { sendKey.current = newKey(); }, [cart, customerName, customerPhone, orderNotes]);
+
   const handleSubmit = async () => {
     if (cart.length === 0) {
       toast.error('Please add at least one item to the parcel cart');
       return;
     }
-
+    if (sending.current) return;
+    sending.current = true;
     setSubmitting(true);
     try {
       const payload = {
@@ -119,15 +126,18 @@ export default function Takeaway() {
           quantity: i.quantity,
           notes: i.notes || ''
         })),
-        customerCount: 1
+        customerCount: 1,
+        requestKey: sendKey.current,
       };
 
       const res = await axios.post('/api/orders', payload);
       toast.success(`Parcel Order #${res.data.orderNumber} placed & sent to kitchen!`);
       setLastPlacedOrder(res.data);
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Error placing takeaway order');
+      toast.error(err.response ? (err.response.data?.message || 'Error placing takeaway order')
+        : 'No connection. Check the network and tap again. The parcel will not be sent twice.');
     } finally {
+      sending.current = false;
       setSubmitting(false);
     }
   };

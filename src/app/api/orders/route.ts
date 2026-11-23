@@ -91,25 +91,38 @@ export const POST = route(async (req) => {
   const customerPhone = String(body.customerPhone || '').slice(0, 20);
   const customerCount = toPositiveInt(body.customerCount, { min: 1, max: 100 }) || 1;
 
-  const result = await rpc<{ order_id: string; created: boolean }>('place_order', {
-    p: {
-      restaurant_id: restaurantId,
-      is_takeaway: isTakeaway,
-      table_id: table?.id || null,
-      table_number: tableNum,
-      customer_id: null,
-      customer_code: '',
-      customer_name: customerName,
-      customer_phone: customerPhone,
-      customer_count: customerCount,
-      notes,
-      takeaway_token: isTakeaway ? String(body.takeawayToken || '').slice(0, 20) : '',
-      waiter_id: ctx.user.id,
-      waiter_name: ctx.user.name,
-      needs_approval: false,
-      items,
-    },
-  });
+  // "Send to Kitchen" carries a request key: a double tap or a retry after a lost answer
+  // returns the same order instead of adding the dishes again (peak-hour test PEAK-01/02).
+  const requestKey = typeof body.requestKey === 'string' && /^[A-Za-z0-9-]{8,80}$/.test(body.requestKey) ? body.requestKey : null;
+  const p = {
+    restaurant_id: restaurantId,
+    is_takeaway: isTakeaway,
+    table_id: table?.id || null,
+    table_number: tableNum,
+    customer_id: null,
+    customer_code: '',
+    customer_name: customerName,
+    customer_phone: customerPhone,
+    customer_count: customerCount,
+    notes,
+    takeaway_token: isTakeaway ? String(body.takeawayToken || '').slice(0, 20) : '',
+    waiter_id: ctx.user.id,
+    waiter_name: ctx.user.name,
+    needs_approval: false,
+    items,
+    ...(requestKey ? { request_key: requestKey } : {}),
+  };
+  let result: { order_id: string; created: boolean; duplicate?: boolean };
+  try {
+    result = await rpc('place_order_once', { p });
+  } catch (err) {
+    // database not updated yet (migration 20261123000017): place it the old way
+    if (!(err instanceof Error && /place_order_once|PGRST202|Could not find the function/i.test(err.message))) throw err;
+    result = await rpc('place_order', { p });
+  }
+  if (result.duplicate) {
+    return json((await getOrder(result.order_id, restaurantId))!, 200);
+  }
 
   let order = (await getOrder(result.order_id, restaurantId))!;
   if (forTable) {

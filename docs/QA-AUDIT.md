@@ -1,6 +1,6 @@
 # Dawat Restaurant POS — QA Audit
 
-Status: **Audit complete — 23-Nov-2026.** Final report and assessment: §7. Nothing deployed.
+Status: **Audit complete — 23-Nov-2026**, incl. second-level peak-hour audit (§8). Final assessment at the end. Nothing deployed.
 
 Test data decision (owner): tests ran on the shared production database with clearly tagged
 QA data (QA accounts, tables 16.1–16.4, "QA-TEST" notes), all removed afterwards.
@@ -209,8 +209,92 @@ Vercel functions in Seoul next to Supabase ✔; HSTS, X-Frame-Options, nosniff, 
 ### 7.11 Not applicable (features not in the product)
 Delivery orders · payment gateway · split/partial payment · refunds · moving an order to another table · inventory / stock / purchases / suppliers · expenses · shifts / cash register · customer database / loyalty (removed on request).
 
-## Assessment: **READY AFTER MINOR FIXES**
+---
 
+## 8. Second-level audit — peak-hour rush (23-Nov-2026)
+
+Tools: `scripts/qa-peak.mjs` (rush simulator with its own expected ledger, timing every request)
+and `scripts/qa-kot-chaos.mjs` (rush + real print program + fake ESC/POS printer, with the printer
+and the print program killed mid-rush). All test data tagged and removed; printer settings,
+print key and existing KOTs saved and restored.
+
+### 8.1 Load on the LIVE site (Vercel + Supabase, real infrastructure)
+11 staff at once (6 captains, 2 cashiers, kitchen, admin dashboard, queue manager), all tables
+turning over, parcels, add-on rounds, kitchen status changes, dish / order cancellations,
+discounts, two cashiers billing in parallel.
+
+| Measure | Result |
+|---|---|
+| Orders | 103 (83 table seatings, 20 parcels) · 100 billed · 2 cancelled |
+| Load | 1,210 requests in 153 s = **475 req/min** (≈ 5–10× a real peak hour) |
+| Server errors (5xx) / network errors | **0 / 0** |
+| All requests | p50 **0.59 s** · p95 **1.3 s** · max 3.9 s (11 simultaneous logins) |
+| Send to Kitchen (POST /api/orders) | p50 1.15 s · p95 1.57 s · max 2.1 s |
+| Add items (PUT /api/orders/:id) | p50 0.98 s · p95 1.57 s |
+| Generate Bill (POST /api/bills) | p50 0.82 s · p95 1.31 s |
+| Kitchen status change | p50 0.57 s · p95 0.91 s |
+| Screens: tables / orders / menu / waitlist / bills | p50 0.47–0.58 s · p95 < 1 s |
+| Dashboard | p50 0.40 s · p95 0.83 s |
+
+**No lag under 5–10× peak load.** Slowest everyday action: Send to Kitchen ≈ 1.1 s (India → Seoul
+distance is part of it — see DEP-02).
+
+### 8.2 Correctness under load (verified against the database after the rush)
+- Lost orders: **0** · unexpected extra orders: **0** · tables with two open orders: **0**
+- Every one of 100 bills correct to the rupee (subtotal, % / ₹ discount, GST, total)
+- Daily sales report = Σ today's bills, and cash / UPI / card split = bills — **exact**
+- Duplicate daily bill numbers: **0**
+- Integrity script: 114 orders, 443 dish lines, 107 bills — **0 issues**
+- Inventory deductions: **N/A** (no inventory module)
+
+### 8.3 Accidents and failures
+| Scenario | Before fix | After fix |
+|---|---|---|
+| Two captains add to the same table at the same moment | both kept ✅ | ✅ |
+| Two captains start the same free table (stale screens) | one order ✅ | ✅ |
+| Wrong payment mode, then two cashiers bill at once | one bill ✅ | ✅ |
+| Last dish cancelled on a parcel | whole order cancelled, can't be billed ✅ | ✅ |
+| **Double tap "Send to Kitchen"** | ❌ dishes doubled | ✅ no duplicate |
+| **Signal lost after Send, captain sends again** | ❌ dishes doubled | ✅ no duplicate |
+| Kitchen printer off 25 s mid-rush | 77/77 printed once ✅ | 71/71 ✅ |
+| **Manager PC (print program) killed 20 s mid-rush** | ⚠ 2 orders' KOTs out of sequence, wait up to 160 s | ✅ in sequence, max 89 s |
+
+KOT wait during the chaos runs (median ~70 s) reflects a deliberate overload: 71 KOTs in under
+2 minutes (~40× a real kitchen) plus 45 s of outages; the print program handles ≈ 1 KOT/s, a busy
+real hour produces a few per minute, normal order-to-paper time 2–4 s (21-Nov test).
+Local build speed numbers (p50 0.78 s, p95 2.8 s) are not representative: this PC is in India,
+far from the Seoul database; the live numbers in 8.1 are the real ones.
+
+### 8.4 Bugs found and fixed
+| ID | Severity | Problem | Fix | Status |
+|---|---|---|---|---|
+| PEAK-01 | **High** | Double tap on "Send to Kitchen" added the dishes twice (double food, double charge) | Each send carries a request key; `place_order_once` (advisory lock + `order_request_keys`) counts it once; button guarded against a second tap | Fixed, retested ✅ |
+| PEAK-02 | **High** | Signal lost after Send → captain resends → dishes added twice | Same request key; on no-connection the screen reloads the table's order so a resend only adds what is missing; clear message to the captain | Fixed, retested ✅ |
+| PEAK-03 | Medium | Print program closed mid-print: its KOTs stuck 2 min, newer KOTs printed first (CANCELLED before the dish) | `claim_kot_jobs`: KOTs of one order strictly in sequence; stuck KOT released after 30 s | Fixed, retested ✅ |
+| SEC-04 | Medium | `npm audit`: 7 moderate Next.js advisories (cache / image / edge features, mostly not used here); the build prints a security upgrade notice | Upgrade Next.js to the patched 16.x release | Open |
+
+Migration `20261123000017_order_request_keys.sql` — **run in Supabase ✔**. Code fixes are in
+`main` locally, **not deployed**.
+
+### 8.5 Side effects of testing (real data)
+- Today's daily bill counter is at **210** → the next real bill today is **No. 211** (test bills
+  were deleted; numbers cannot be reused).
+- A real order **#1187** (Admin, table 1.1, 12:56 pm) was placed during the test and left untouched.
+
+## Assessment (after the second-level audit): **READY AFTER MINOR FIXES**
+
+**Peak hours:** the live system handled 5–10× a real peak (103 orders, 11 staff, 475 requests/min)
+with no errors, no lost or duplicated orders, exact bills and exact sales reports; the slowest
+everyday action (Send to Kitchen) took about 1.1 s. The two High problems that only appear in a
+rush (double tap / lost signal doubling dishes) and the KOT-order problem are fixed and retested.
+
+**Still required before go-live:** (1) deploy current `main` — the live site still has BUG-001,
+PEAK-01/02/03 and no KOT printing; (2) finish or pause the KOT printer setup; (3) add a CSP and
+upgrade Next.js (SEC-01, SEC-04); then (4) re-run the QA suite and a short rush on the live build.
+
+---
+
+### First-level assessment (for reference)
 **Why not "ready":** the live site runs older code with BUG-001 (a captain can cancel a whole
 order) and without KOT printing; the half-finished printer setup makes admins see a permanent
 "KOTs not printed" banner; and there is no Content-Security-Policy.

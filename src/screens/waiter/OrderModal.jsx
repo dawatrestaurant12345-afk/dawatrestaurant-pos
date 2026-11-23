@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import { VegBadge } from '../admin/Menu';
@@ -12,6 +12,9 @@ import { tableLabel } from '@/lib/tables';
 import Loader, { SkeletonCards } from '../../components/shared/Loader';
 
 // An order can list a dish in several batches; the cart shows it as one line with the total quantity
+// One key per "Send to Kitchen": a double tap or a retry of the same send is counted once
+const newSendKey = () => (globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`);
+
 const cartFromOrder = (order) => {
   const merged = [];
   order.items.forEach(i => {
@@ -35,6 +38,8 @@ export default function OrderModal({ table, onClose, onSuccess }) {
   const [noteText, setNoteText] = useState('');
   const [existingOrder, setExistingOrder] = useState(null);
   const [loading, setLoading] = useState(false);
+  const sending = useRef(false);          // blocks a second tap before the screen updates
+  const sendKey = useRef(newSendKey());
   const [menuLoading, setMenuLoading] = useState(true);
   const [orderLoading, setOrderLoading] = useState(table.status === 'occupied');
   const [mobileCartOpen, setMobileCartOpen] = useState(false);
@@ -120,8 +125,13 @@ export default function OrderModal({ table, onClose, onSuccess }) {
 
   const cartTotal = cart.reduce((s, i) => s + i.price * i.quantity, 0);
 
+  // A different cart is a different send
+  useEffect(() => { sendKey.current = newSendKey(); }, [cart]);
+
   const handleSubmit = async () => {
     if (cart.length === 0) { toast.error('Add at least one item'); return; }
+    if (sending.current) return;
+    sending.current = true;
     setLoading(true);
     try {
       if (existingOrder) {
@@ -133,6 +143,7 @@ export default function OrderModal({ table, onClose, onSuccess }) {
           tableNumber: table.tableNumber,
           ...(table.forTable ? { forTable: table.forTable } : {}),
           items: cart,
+          requestKey: sendKey.current,
           customerCount: table.customerCount || 1,
           // A guest from the waiting queue: their name and number go on the order and bill
           ...(table.guestName ? { customerName: table.guestName, customerPhone: table.guestPhone } : {}),
@@ -141,8 +152,20 @@ export default function OrderModal({ table, onClose, onSuccess }) {
       }
       onSuccess();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Error placing order');
+      if (!err.response) {
+        // No answer (signal dropped): the order may have reached the kitchen. Reload the table's
+        // order so sending again only adds what is missing.
+        toast.error('No connection. Check the network and tap Send again. Nothing will be sent twice.');
+        try {
+          const r = await axios.get('/api/orders?active=true');
+          const found = r.data.find(o => o.tableNumber === table.tableNumber);
+          if (found) setExistingOrder(found);
+        } catch { /* still offline: the request key prevents a duplicate */ }
+      } else {
+        toast.error(err.response?.data?.message || 'Error placing order');
+      }
     } finally {
+      sending.current = false;
       setLoading(false);
     }
   };
