@@ -31,6 +31,14 @@ export default function BillComposer({ order, onBilled }) {
     return () => { live = false; };
   }, []);
 
+  // The Bill No this bill will get (today's next number), shown on the preview
+  const [nextBillNo, setNextBillNo] = useState(null);
+  useEffect(() => {
+    let live = true;
+    axios.get('/api/bills/next-number').then(r => { if (live) setNextBillNo(r.data?.next ?? null); }).catch(() => {});
+    return () => { live = false; };
+  }, [order._id]);
+
   const discount = discType === 'none' || !(Number(discValue) > 0)
     ? null
     : { type: discType, value: Number(discValue), reason: discReason.trim() };
@@ -57,8 +65,10 @@ export default function BillComposer({ order, onBilled }) {
     }
   };
 
-  // The bill as it will print; the Bill No is assigned when it is generated
+  // The bill as it will print. The Bill No shown is today's next number; the final one is
+  // given when the bill is generated (the same, unless another bill is generated first)
   const draftBill = {
+    dailyBillNumber: nextBillNo,
     orderNumber: order.orderNumber,
     orderType: order.orderType === 'takeaway' ? 'takeaway' : 'dine_in',
     tableNumber: order.tableNumber,
