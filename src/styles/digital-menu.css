@@ -304,3 +304,68 @@ html:has(.digital-menu-root) body {
   color-scheme: only light;
   background: #efe3cc;
 }
+
+/* ─── Please Note (house rules from the printed menu) ─── */
+.dm-note {
+  margin: 28px 16px 0;
+  padding: 18px 18px 14px;
+  background: var(--dm-card);
+  border: 1px solid var(--dm-gold-soft);
+  border-radius: 14px;
+}
+.dm-note-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--dm-gold);
+  text-align: center;
+  margin: 0 0 10px;
+}
+.dm-note-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.dm-note-list li {
+  position: relative;
+  padding: 6px 0 6px 18px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--dm-ink);
+  border-bottom: 1px dashed var(--dm-gold-soft);
+}
+.dm-note-list li:last-child { border-bottom: 0; }
+.dm-note-list li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 13px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dm-gold-2);
+}
+.dm-note-sign {
+  text-align: right;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--dm-gold);
+  font-size: 13px;
+  margin-top: 8px;
+}
+.dm-note-thoughts {
+  margin: 22px 0 0;
+  padding: 16px;
+  text-align: center;
+  border-top: 1px solid var(--dm-gold-soft);
+  border-bottom: 1px solid var(--dm-gold-soft);
+}
+.dm-note-thoughts p {
+  margin: 0 0 6px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 17px;
+  font-style: italic;
+  color: var(--dm-ink);
+}
+.dm-note-thoughts .dm-note-thanks { font-style: normal; margin: 8px 0 0; color: var(--dm-gold); }
+.dm-footer-links { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; }

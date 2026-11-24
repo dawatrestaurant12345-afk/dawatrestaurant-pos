@@ -22,7 +22,7 @@ export default async function PrivacyPage() {
       <div className="digital-menu-container" style={{ padding: '18px 22px 40px' }}>
         <a href="/menu" style={{ fontSize: 14, fontWeight: 600, color: '#b07a24', textDecoration: 'none' }}>‹ Back to menu</a>
         <h1 className="dm-cafe-name" style={{ textAlign: 'center' }}>Privacy Policy</h1>
-        <p style={{ ...p, textAlign: 'center', color: '#7a6750', fontSize: 13 }}>{name} · Last updated 18 November 2026</p>
+        <p style={{ ...p, textAlign: 'center', color: '#7a6750', fontSize: 13 }}>{name} · Last updated 24 November 2026</p>
 
         <h2 style={h2}>Viewing our menu</h2>
         <p style={p}>
@@ -33,8 +33,8 @@ export default async function PrivacyPage() {
         <h2 style={h2}>Information we collect</h2>
         <p style={p}>
           When you order, our staff record your table number and what you ordered so we can prepare and bill it.
-          For a takeaway order or the waiting list, our staff may note your name and phone number so we can
-          call you when your order or table is ready.
+          For a takeaway order, our staff may note your name and phone number so we can
+          call you when your order is ready.
         </p>
 
         <h2 style={h2}>How we use it</h2>
@@ -63,7 +63,11 @@ export default async function PrivacyPage() {
           {address ? <>, or visit us at {address}</> : ''}.
         </p>
 
-        <div className="dm-footer" style={{ paddingTop: 28 }}>
+        <p style={{ ...p, textAlign: 'center', marginTop: 22, fontSize: 13 }}>
+          <a href="/terms" style={{ color: '#b07a24', fontWeight: 600 }}>Note &amp; Terms</a>
+        </p>
+
+        <div className="dm-footer" style={{ paddingTop: 18 }}>
           <div className="dm-footer-powered"><span>Powered by <a href="https://www.noortechnolab.online/" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'none' }}><strong>NoorTechnolab</strong></a></span></div>
         </div>
       </div>

@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import axios from 'axios';
 import { createRealtimeSocket } from '@/lib/realtime-client';
+import { HOUSE_RULES } from '@/lib/house-rules';
 
 // Indian rupees, Indian digit grouping: ₹174, ₹1,499, ₹14,399
 const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2, minimumFractionDigits: 0 });
@@ -271,6 +272,15 @@ export default function DigitalMenu({ viewOnly = true }) {
           </div>
         )}
 
+        {/* ─── PLEASE NOTE (the Note from the printed menu) ─── */}
+        <section className="dm-note" id="note" aria-labelledby="dm-note-title">
+          <h2 className="dm-note-title" id="dm-note-title">Please Note</h2>
+          <ul className="dm-note-list">
+            {HOUSE_RULES.map(rule => <li key={rule}>{rule}</li>)}
+          </ul>
+          <div className="dm-note-sign">— Management</div>
+        </section>
+
         {/* ─── FOOTER ─── */}
         <footer className="dm-footer">
           <div className="dm-footer-tagline">DAWAT RESTAURANT</div>
@@ -278,7 +288,10 @@ export default function DigitalMenu({ viewOnly = true }) {
             All prices are in Indian Rupees (INR). GST extra as applicable.
             Please tell us about any allergies.
           </p>
-          <a className="dm-footer-link" href="/privacy">Privacy Policy</a>
+          <div className="dm-footer-links">
+            <a className="dm-footer-link" href="/terms">Note &amp; Terms</a>
+            <a className="dm-footer-link" href="/privacy">Privacy Policy</a>
+          </div>
           <div className="dm-footer-powered"><span>Powered by <a href="https://www.noortechnolab.online/" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'none' }}><strong>NoorTechnolab</strong></a></span></div>
         </footer>
       </div>
