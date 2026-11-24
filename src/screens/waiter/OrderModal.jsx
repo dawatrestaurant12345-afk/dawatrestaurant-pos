@@ -82,6 +82,8 @@ export default function OrderModal({ table, onClose, onSuccess }) {
   };
 
   // Already sent to the kitchen: how many
+  // Kitchen display: how many of this dish the kitchen has ticked Ready (not served yet)
+  const readyQty = (name) => (existingOrder?.items || []).filter(i => i.name === name && i.ready && !i.served).reduce((n, i) => n + i.quantity, 0);
   const sentQty = (name) => (existingOrder?.items || []).filter(i => i.name === name).reduce((n, i) => n + i.quantity, 0);
 
   // After a cancel: show the order as it is now, keeping dishes added but not sent yet
@@ -314,7 +316,14 @@ export default function OrderModal({ table, onClose, onSuccess }) {
               cart.map(item => (
                 <div key={item.name} className="cart-item" style={{ padding: '10px 0' }}>
                   <div style={{ flex: 1 }}>
-                    <div style={{ fontWeight: 600, fontSize: 13 }}>{item.name}</div>
+                    <div style={{ fontWeight: 600, fontSize: 13 }}>
+                      {item.name}
+                      {readyQty(item.name) > 0 && (
+                        <span style={{ marginLeft: 6, fontSize: 10.5, fontWeight: 800, color: '#fff', background: '#38A169', borderRadius: 4, padding: '1px 6px', verticalAlign: 'middle' }}>
+                          ✅ {readyQty(item.name) < sentQty(item.name) ? `${readyQty(item.name)} of ${sentQty(item.name)} ready` : 'Ready'}
+                        </span>
+                      )}
+                    </div>
                     <div style={{ fontSize: 12, color: '#718096' }}>₹{item.price} each</div>
                     {item.notes && (
                       <div style={{ fontSize: 11, color: '#FF6B35', fontStyle: 'italic', marginTop: 2 }}>

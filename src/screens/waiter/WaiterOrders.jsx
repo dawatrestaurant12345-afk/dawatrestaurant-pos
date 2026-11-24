@@ -46,7 +46,14 @@ export default function WaiterOrders() {
         toast.success(`Order #${updated.orderNumber} — Table T${tableLabel(updated.tableNumber)} is READY!`, { duration: 6000 });
       }
     });
-    return () => socket.off('order-status-updated');
+    // The kitchen ticked a dish Ready: show it on the order straight away
+    const onItemsReady = ({ order: updated } = {}) => {
+      if (!updated) return;
+      setOrders(prev => prev.map(o => o._id === updated._id ? updated : o));
+      if (selected?._id === updated._id) setSelected(updated);
+    };
+    socket.on('items-ready', onItemsReady);
+    return () => { socket.off('order-status-updated'); socket.off('items-ready', onItemsReady); };
   }, [socket, selected]);
 
   const markServed = async (id) => {
@@ -171,7 +178,7 @@ export default function WaiterOrders() {
                         {o.items.map((item, i) => (
                           <div key={i} className="wo-detail-item">
                             <div style={{ flex: 1 }}>
-                              <div style={{ fontWeight: 600, fontSize: 13 }}>{item.name}{item.tableNumber && item.tableNumber !== o.tableNumber && (<span style={{ marginLeft: 6, fontSize: 11, fontWeight: 800, color: '#fff', background: '#C05621', borderRadius: 4, padding: '1px 6px', verticalAlign: 'middle' }}>for T{tableLabel(item.tableNumber)}</span>)}</div>
+                              <div style={{ fontWeight: 600, fontSize: 13 }}>{item.name}{item.tableNumber && item.tableNumber !== o.tableNumber && (<span style={{ marginLeft: 6, fontSize: 11, fontWeight: 800, color: '#fff', background: '#C05621', borderRadius: 4, padding: '1px 6px', verticalAlign: 'middle' }}>for T{tableLabel(item.tableNumber)}</span>)}{item.ready && !item.served && (<span style={{ marginLeft: 6, fontSize: 10.5, fontWeight: 800, color: '#fff', background: '#38A169', borderRadius: 4, padding: '1px 6px', verticalAlign: 'middle' }}>✅ Ready</span>)}</div>
                               {item.notes && (
                                 <div style={{ fontSize: 11, color: '#FF6B35', fontStyle: 'italic' }}>{item.notes}</div>
                               )}
@@ -224,7 +231,7 @@ export default function WaiterOrders() {
                   {selected.items.map((item, i) => (
                     <div key={i} className="cart-item">
                       <div style={{ flex: 1 }}>
-                        <div style={{ fontWeight: 600, fontSize: 13 }}>{item.name}{item.tableNumber && item.tableNumber !== selected.tableNumber && (<span style={{ marginLeft: 6, fontSize: 11, fontWeight: 800, color: '#fff', background: '#C05621', borderRadius: 4, padding: '1px 6px', verticalAlign: 'middle' }}>for T{tableLabel(item.tableNumber)}</span>)}</div>
+                        <div style={{ fontWeight: 600, fontSize: 13 }}>{item.name}{item.tableNumber && item.tableNumber !== selected.tableNumber && (<span style={{ marginLeft: 6, fontSize: 11, fontWeight: 800, color: '#fff', background: '#C05621', borderRadius: 4, padding: '1px 6px', verticalAlign: 'middle' }}>for T{tableLabel(item.tableNumber)}</span>)}{item.ready && !item.served && (<span style={{ marginLeft: 6, fontSize: 10.5, fontWeight: 800, color: '#fff', background: '#38A169', borderRadius: 4, padding: '1px 6px', verticalAlign: 'middle' }}>✅ Ready</span>)}</div>
                         {item.notes && (
                           <div style={{ fontSize: 11, color: '#FF6B35', fontStyle: 'italic' }}>{item.notes}</div>
                         )}

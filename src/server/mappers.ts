@@ -111,6 +111,9 @@ export function orderItemDoc(i: Row) {
     served: i.served,
     addedAt: i.added_at,
     servedAt: i.served_at,
+    // Kitchen display: this dish was ticked Ready by the kitchen
+    ready: Boolean(i.ready),
+    readyAt: i.ready_at ?? null,
     batchNumber: i.batch_number,
     // Merged tables: the table this dish is for (null = the order's own table)
     tableNumber: i.table_number ?? null,

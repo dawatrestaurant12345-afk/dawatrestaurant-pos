@@ -57,7 +57,8 @@ export default function Orders() {
     if (!socket) return;
     const onKot = () => load();
     socket.on('kot-updated', onKot);
-    return () => socket.off('kot-updated', onKot);
+    socket.on('items-ready', onKot); // the kitchen ticked a dish Ready
+    return () => { socket.off('kot-updated', onKot); socket.off('items-ready', onKot); };
   }, [socket, filter]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const reprintKot = async (order) => {
@@ -301,7 +302,7 @@ export default function Orders() {
                 {selected.items.map((item, i) => (
                   <div key={i} className="cart-item">
                     <div style={{ flex: 1 }}>
-                      <div style={{ fontWeight: 600, fontSize: 13 }}>{item.name}{item.tableNumber && item.tableNumber !== selected.tableNumber && (<span style={{ marginLeft: 6, fontSize: 11, fontWeight: 800, color: '#fff', background: '#C05621', borderRadius: 4, padding: '1px 6px', verticalAlign: 'middle' }}>for T{tableLabel(item.tableNumber)}</span>)}</div>
+                      <div style={{ fontWeight: 600, fontSize: 13 }}>{item.name}{item.tableNumber && item.tableNumber !== selected.tableNumber && (<span style={{ marginLeft: 6, fontSize: 11, fontWeight: 800, color: '#fff', background: '#C05621', borderRadius: 4, padding: '1px 6px', verticalAlign: 'middle' }}>for T{tableLabel(item.tableNumber)}</span>)}{item.ready && !item.served && (<span style={{ marginLeft: 6, fontSize: 10.5, fontWeight: 800, color: '#fff', background: '#38A169', borderRadius: 4, padding: '1px 6px', verticalAlign: 'middle' }}>✅ Ready</span>)}</div>
                       {item.notes && <div className="text-sm" style={{ color: '#FF6B35', fontStyle: 'italic' }}>{item.notes}</div>}
                     </div>
                     <div className="text-sm">×{item.quantity}</div>
