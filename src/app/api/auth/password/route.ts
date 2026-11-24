@@ -3,10 +3,18 @@ import { requireStaff } from '@/server/auth';
 import { db } from '@/server/db';
 import { env } from '@/server/env';
 import { ApiError, json, readBody, route } from '@/server/http';
+import { rateLimit } from '@/server/rateLimit';
 
 // Change own password
 export const PUT = route(async (req) => {
   const ctx = await requireStaff();
+  // 5 tries per login every 15 minutes: an unattended signed-in screen cannot be used to guess
+  // the current password
+  await rateLimit(`password:${ctx.user.id}`, {
+    windowMs: 15 * 60 * 1000,
+    max: 5,
+    message: 'Too many password change attempts. Please wait 15 minutes and try again.',
+  });
   const { currentPassword, newPassword } = await readBody(req);
   if (!newPassword || String(newPassword).length < 8) {
     throw new ApiError(400, 'New password must be at least 8 characters');

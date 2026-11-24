@@ -19,8 +19,8 @@ Manager PC (manager room) ◄──────────┘  checks every 2 s
 
 > **Two parts:**
 > - **Steps 1–7** = hardware and network. You do these at the restaurant. No software needed.
-> - **Step 8** = installing the KOT print program on the manager PC. Do this **after** the
->   software is built (tell Claude "implement it").
+> - **Step 8** = installing the KOT print program on the manager PC (the program is ready,
+>   in the `print-agent` folder of the POS code).
 
 ---
 
@@ -35,7 +35,7 @@ Manager PC (manager room) ◄──────────┘  checks every 2 s
 | 5 | Printer IP noted and **fixed** (DHCP reservation) | ☐ |
 | 6 | Manager PC: same network, `ping` works, sleep = Never | ☐ |
 | 7 | **Test print from the manager PC works** (PowerShell test) | ☐ |
-| 8 | KOT print program installed (after software is built) | ☐ |
+| 8 | KOT print program installed and Kitchen Mode switched to Printer | ☐ |
 | 9 | Final tests passed | ☐ |
 
 ---
@@ -239,14 +239,13 @@ $stream = $client.GetStream(); $stream.Write($data, 0, $data.Length); $stream.Fl
 
 ## Step 8 — Install the KOT print program
 
-> Run the KOT SQL file in Supabase first (`supabase/migrations/20261121000016_kot_printing.sql`).
-> Full details: `print-agent/README.md`.
+> The database part is already set up. Full details: `print-agent/README.md`.
 
-1. **POS → Settings → Kitchen Printer:**
+1. **POS → Settings → Kitchen → **Set up the kitchen printer**** (log in as admin):
    - **Printer IP address:** e.g. `192.168.1.50` (from Step 5), **Paper:** 80 mm, **Copies:** 1 → **Save Printer**.
    - Click **Create print key** → **Copy** it (shown only once; keep it in WhatsApp-to-self or a note for now).
 2. On the manager PC, copy the **`print-agent`** folder from the GitHub repo
-   (`dawatrestaurant12345-afk/Dawat-Restaurant-POS`) to **`C:\Dawat\print-agent`**.
+   (`dawatrestaurant12345-afk/dawatrestaurant-pos`) to **`C:\Dawat\print-agent`**.
 3. In that folder, copy **`config.example.json`** → **`config.json`** and open it in Notepad:
    - `"posUrl"`: your live POS link, e.g. `"https://www.dawatrestaurant-kheda.online"` (no `/` at the end)
    - `"printKey"`: paste the print key
@@ -260,7 +259,7 @@ $stream = $client.GetStream(); $stream.Write($data, 0, $data.Length); $stream.Fl
    `Printed TEST KOT`. Press **Ctrl + C** to close it.
 5. **Install for good:** double-click **`install-startup.cmd`** → "Done".
    It now runs hidden and starts by itself every time Windows starts.
-6. POS → Settings → Kitchen Printer shows **🟢 Print program connected · a few sec ago**.
+6. POS → Settings → Kitchen (printer setup) shows **🟢 Print program connected · a few sec ago**.
 7. **Switch printing on:** POS → Settings → **Kitchen Mode** → choose **🖨️ Thermal Printer**
    (slips only) or **Both** (slips + kitchen tablet). Until you do this the POS stays on
    **📱 Kitchen Tablet** and prints nothing. To stop printing (printer broken), choose Kitchen Tablet.

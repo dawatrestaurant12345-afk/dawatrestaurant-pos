@@ -17,6 +17,13 @@ export const POST = route(async (req) => {
     max: 10,
     message: 'Too many login attempts. Please wait 15 minutes and try again.',
   });
+  // And at most 40 attempts per IP (any email) in 15 minutes: stops trying many staff emails.
+  // The whole restaurant shares one internet IP, so this is kept well above normal shift logins.
+  await rateLimit(`login-ip:${clientIp(req)}`, {
+    windowMs: 15 * 60 * 1000,
+    max: 40,
+    message: 'Too many login attempts from this network. Please wait 15 minutes and try again.',
+  });
 
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password: String(password) });

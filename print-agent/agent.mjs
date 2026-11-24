@@ -42,7 +42,7 @@ function loadConfig() {
   cfg.pollSeconds = Math.min(30, Math.max(1, Number(cfg.pollSeconds) || 2));
   cfg.mode = cfg.mode === 'file' ? 'file' : 'printer';
   if (!/^https?:\/\//.test(cfg.posUrl)) { log('ERROR: posUrl in config.json must start with https://'); process.exit(1); }
-  if (!cfg.printKey.startsWith('dkp_')) { log('ERROR: printKey in config.json is missing (POS -> Settings -> Kitchen Printer -> Create print key).'); process.exit(1); }
+  if (!cfg.printKey.startsWith('dkp_')) { log('ERROR: printKey in config.json is missing (POS -> Settings -> Kitchen -> Set up the kitchen printer -> Create print key).'); process.exit(1); }
   return cfg;
 }
 
@@ -82,7 +82,7 @@ async function printJob(job, printer, cfg) {
   // The printer saved in POS Settings, unless config.json names its own (printerIp + printerPort)
   const ip = cfg.printerIp || printer.ip;
   const port = Number((cfg.printerIp && cfg.printerPort) || printer.port || 9100);
-  if (!ip) throw new Error('No printer IP (POS -> Settings -> Kitchen Printer)');
+  if (!ip) throw new Error('No printer IP (POS -> Settings -> Kitchen -> Set up the kitchen printer)');
   await sendToPrinter(ip, port, kotEscPos(job.payload, { width, copies: printer.copies || 1, beep: Boolean(cfg.beep) }));
 }
 

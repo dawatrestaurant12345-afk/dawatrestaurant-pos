@@ -18,6 +18,6 @@ export const POST = route(async (_req, { id }) => {
   if (!order) throw new ApiError(404, 'Order not found');
   if (!order.items.length) throw new ApiError(400, 'This order has no dishes to print');
   const jobId = await queueKot(ctx.restaurantId, order, { kind: 'reprint', by: ctx.user.name });
-  if (!jobId) throw new ApiError(400, 'Could not create the KOT. Is the print program set up (Settings -> Kitchen Printer)?');
+  if (!jobId) throw new ApiError(400, 'Nothing to print: Kitchen Mode is Kitchen Tablet, or the printer is not set up (Settings -> Kitchen).');
   return json({ message: 'KOT sent to the kitchen printer' }, 201);
 }, 400);

@@ -27,13 +27,13 @@ PC, asks the POS for new KOTs every 2 seconds and sends them to the printer (por
 1. **Node.js:** open `cmd` and type `node -v`. If you get an error, install the **LTS** version
    from <https://nodejs.org>.
 2. **Copy this folder** to the PC, e.g. `C:\Dawat\print-agent`.
-3. In the POS: **Settings → Kitchen Printer**
+3. In the POS (admin login): **Settings → Kitchen → Set up the kitchen printer**
    - enter the **printer IP** (e.g. `192.168.1.50`), paper size and copies → **Save Printer**
    - click **Create print key** → **Copy** (it is shown only once).
 4. In the folder, copy `config.example.json` to **`config.json`** and fill in:
    ```json
    {
-     "posUrl": "https://your-pos.vercel.app",
+     "posUrl": "https://www.dawatrestaurant-kheda.online",
      "printKey": "dkp_...the key you copied...",
      "pollSeconds": 2,
      "mode": "printer",
@@ -49,7 +49,9 @@ PC, asks the POS for new KOTs every 2 seconds and sends them to the printer (por
    `Dawat KOT print program started.` Then in POS Settings click **Test Print**:
    the slip prints in the kitchen and the window shows `Printed TEST KOT`. Close the window (Ctrl + C).
 6. **Install:** double-click **`install-startup.cmd`**. It now runs hidden and starts by itself
-   with Windows. POS Settings → Kitchen Printer shows **🟢 Print program connected**.
+   with Windows. POS Settings → Kitchen shows **🟢 Print program connected**.
+7. **Switch printing on:** POS Settings → **Kitchen Mode** → **🖨️ Thermal Printer** (or **Both**).
+   Until then the POS is on **📱 Kitchen Tablet** and nothing is printed.
 
 ## Everyday
 

@@ -1,5 +1,5 @@
 {
-  "posUrl": "https://your-pos.vercel.app",
+  "posUrl": "https://www.dawatrestaurant-kheda.online",
   "printKey": "dkp_paste_the_print_key_from_POS_Settings_here",
   "pollSeconds": 2,
   "mode": "printer",

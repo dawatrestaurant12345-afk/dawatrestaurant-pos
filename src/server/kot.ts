@@ -79,7 +79,7 @@ export async function kotStateByOrder(restaurantId: string, orderIds: string[]) 
 
 export class PrintAgentError extends Error {
   status = 401;
-  constructor() { super('Print key not valid. Create a new one in POS -> Settings -> Kitchen Printer.'); }
+  constructor() { super('Print key not valid. Create a new one in POS -> Settings -> Kitchen -> Set up the kitchen printer.'); }
 }
 
 /** The restaurant whose print key is in `Authorization: Bearer <key>`. */
