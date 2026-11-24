@@ -15,7 +15,7 @@
   display: flex;
   justify-content: center;
   color: var(--gw-ink);
-  color-scheme: light;
+  color-scheme: only light;
 }
 
 .gw-phone {
@@ -101,3 +101,11 @@
 .gw-btn { border: 0; border-radius: 999px; padding: 10px 16px; font: 600 14px 'Inter', sans-serif; cursor: pointer; white-space: nowrap; }
 .gw-btn.gold { background: var(--gw-gold); color: #fff; }
 .gw-btn.ghost { background: transparent; color: var(--gw-gold); border: 1.5px solid var(--gw-gold-soft); width: 100%; margin-top: 6px; padding: 12px; }
+
+/* Phones in dark mode (Samsung Internet, Chrome) must not repaint this page dark:
+   "only light" opts the whole document out of forced dark mode. */
+html:has(.gw-page),
+html:has(.gw-page) body {
+  color-scheme: only light;
+  background: #efe3cc;
+}

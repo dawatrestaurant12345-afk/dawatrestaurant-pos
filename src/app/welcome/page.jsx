@@ -7,6 +7,13 @@ export const metadata = {
   description: 'Menu, Wi-Fi, Instagram, WhatsApp and Google reviews for Dawat Restaurant.',
 };
 
+// Keep the designed cream look: stops Samsung Internet / Chrome "dark mode for websites"
+// from force-darkening this page on phones set to dark mode.
+export const viewport = {
+  colorScheme: 'only light',
+  themeColor: '#efe3cc',
+};
+
 // The page the table QR code opens (public, no login).
 export default async function WelcomePage() {
   const restaurant = await activeRestaurant();

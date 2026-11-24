@@ -10,6 +10,18 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'SRMS - Smart Restaurant Management',
   description: 'Smart Restaurant Management System',
+  // Dawat logo for browser tabs and Google search (Google needs a square icon in multiples of 48px).
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: '48x48' },
+      { url: '/favicon-48x48.png', sizes: '48x48', type: 'image/png' },
+      { url: '/favicon-96x96.png', sizes: '96x96', type: 'image/png' },
+      { url: '/favicon-144x144.png', sizes: '144x144', type: 'image/png' },
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+    ],
+    shortcut: '/favicon.ico',
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
 };
 
 export const viewport: Viewport = {
