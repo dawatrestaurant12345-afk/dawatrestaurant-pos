@@ -24,7 +24,6 @@ const PAGES: { role: Role | null; path: string; expect: RegExp }[] = [
   { role: 'waiter', path: '/waiter/orders', expect: /Orders/ },
   { role: 'kitchen', path: '/kitchen/orders', expect: /Order|Kitchen/ },
   { role: 'kitchen', path: '/kitchen/completed', expect: /Completed/ },
-  { role: 'queue_manager', path: '/queue', expect: /Queue|Waiting/ },
 ];
 
 async function watch(page: Page) {
@@ -76,7 +75,7 @@ for (const p of PAGES) {
 }
 
 // Wrong-role direct URL access is sent away (not shown)
-for (const [role, path] of [['waiter', '/admin/settings'], ['kitchen', '/admin/billing'], ['kitchen', '/waiter/tables'], ['queue_manager', '/admin/dashboard'], ['manager', '/admin/staff'], [null, '/admin/dashboard'], [null, '/kitchen/orders']] as [Role | null, string][]) {
+for (const [role, path] of [['waiter', '/admin/settings'], ['kitchen', '/admin/billing'], ['kitchen', '/waiter/tables'], ['manager', '/admin/staff'], [null, '/admin/dashboard'], [null, '/kitchen/orders']] as [Role | null, string][]) {
   test(`${role ?? 'guest'} cannot open ${path}`, async ({ browser }, info) => {
     test.skip(info.project.name !== 'desktop', 'once is enough');
     const ctx = await browser.newContext(role ? { storageState: authFile(role) } : {});

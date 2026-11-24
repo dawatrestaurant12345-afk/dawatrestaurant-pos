@@ -4,9 +4,9 @@ import { api, QA_TAG } from '../qa';
 // Phase 4 — create / read / update / delete for every other module. Every record is named
 // "QA-TEST ..." and deleted again by the test itself (cleanup script is the safety net).
 
-let admin: APIRequestContext, manager: APIRequestContext, queue: APIRequestContext;
-test.beforeAll(async () => { [admin, manager, queue] = await Promise.all([api('admin'), api('manager'), api('queue_manager')]); });
-test.afterAll(async () => { await Promise.all([admin, manager, queue].map(c => c.dispose())); });
+let admin: APIRequestContext, manager: APIRequestContext;
+test.beforeAll(async () => { [admin, manager] = await Promise.all([api('admin'), api('manager')]); });
+test.afterAll(async () => { await Promise.all([admin, manager].map(c => c.dispose())); });
 
 const ok = async (r: { status(): number; text(): Promise<string> }, code = 200) => {
   expect(r.status(), await r.text()).toBe(code);
@@ -100,16 +100,11 @@ test('settings: invalid values refused, unchanged when nothing sent', async () =
   expect(after).toEqual(before);
 });
 
-test('waiting list: add guest, call, cancel (queue manager)', async () => {
-  const r = await queue.post('/api/waitlist', { data: { name: `${QA_TAG} Guest`, phone: '9999999999', partySize: 4 } });
-  await ok(r, 201);
-  const w = await r.json();
-  expect((await queue.post('/api/waitlist', { data: { name: '', partySize: 4 } })).status()).toBe(400);
-  await ok(await queue.patch(`/api/waitlist/${w._id}`, { data: { action: 'edit', partySize: 5 } }));
-  await ok(await queue.patch(`/api/waitlist/${w._id}`, { data: { action: 'cancel' } }));
-  const list = await (await queue.get('/api/waitlist')).json();
-  const mine = list.find((x: { _id: string }) => x._id === w._id);
-  expect(mine === undefined || mine.status === 'cancelled').toBe(true);
+test('the waiting queue is removed (no page, no API)', async () => {
+  for (const path of ['/api/waitlist', `/api/waitlist/00000000-0000-4000-8000-000000000000`]) {
+    expect((await admin.get(path)).status()).toBe(404);
+  }
+  expect((await admin.get('/queue')).status()).toBe(404);
 });
 
 test('reports: today matches the bills; dashboard and monthly load', async () => {

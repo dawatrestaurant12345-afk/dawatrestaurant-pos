@@ -20,7 +20,6 @@ export default function Login() {
       toast.success(`Welcome, ${user.name}!`);
       if (user.role === 'admin' || user.role === 'manager') navigate('/admin/dashboard');
       else if (user.role === 'waiter') navigate('/waiter/tables');
-      else if (user.role === 'queue_manager') navigate('/queue');
       else navigate('/kitchen/orders');
     } catch (err) {
       toast.error(err.response?.data?.message || 'Login failed');

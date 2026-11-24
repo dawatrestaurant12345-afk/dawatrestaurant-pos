@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from '@/lib/router';
 import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
-import { BellRingIcon, ChartColumnIcon, ChefHatIcon, CircleCheckIcon, ClipboardListIcon, ConciergeBellIcon, CreditCardIcon, LayoutDashboardIcon, LayoutGridIcon, ListOrderedIcon, LogOutIcon, MenuIcon, SettingsIcon, ShoppingBagIcon, UserCogIcon, UtensilsCrossedIcon } from 'lucide-react';
+import { BellRingIcon, ChartColumnIcon, ChefHatIcon, CircleCheckIcon, ClipboardListIcon, ConciergeBellIcon, CreditCardIcon, LayoutDashboardIcon, LayoutGridIcon, LogOutIcon, MenuIcon, SettingsIcon, ShoppingBagIcon, UserCogIcon, UtensilsCrossedIcon } from 'lucide-react';
 
 const ico = { size: 18, strokeWidth: 1.9 };
 
@@ -46,7 +46,6 @@ export default function Sidebar({ role }) {
   const waiterLinks = [
     { icon: <LayoutGridIcon {...ico} />, label: 'Tables', path: '/waiter/tables' },
     { icon: <ClipboardListIcon {...ico} />, label: 'My Orders', path: '/waiter/orders' },
-    { icon: <ListOrderedIcon {...ico} />, label: 'Waiting Queue', path: '/queue' },
   ];
 
   const kitchenLinks = [
@@ -91,7 +90,6 @@ export default function Sidebar({ role }) {
               <div className="nav-section-label" style={{ marginTop: 8 }}>Quick Access</div>
               <NavItem icon={<ConciergeBellIcon {...ico} />} label="Waiter View" path="/waiter/tables" navigate={nav} location={location} onNavigate={() => setOpen(false)} />
               <NavItem icon={<ChefHatIcon {...ico} />} label="Kitchen View" path="/kitchen/orders" navigate={nav} location={location} onNavigate={() => setOpen(false)} />
-              <NavItem icon={<ListOrderedIcon {...ico} />} label="Waiting Queue" path="/queue" navigate={nav} location={location} onNavigate={() => setOpen(false)} />
             </>
           )}
         </nav>

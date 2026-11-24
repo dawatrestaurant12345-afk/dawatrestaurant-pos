@@ -5,7 +5,7 @@ import { randomBytes } from 'node:crypto'; import { writeFileSync, existsSync, r
 config({ path: '.env.local' });
 const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
 // Base QA roles + extra staff for the peak-hour test (role = name without the number)
-const ROLES = ['admin', 'manager', 'waiter', 'kitchen', 'queue_manager', 'manager2', 'waiter2', 'waiter3', 'waiter4', 'waiter5', 'waiter6'];
+const ROLES = ['admin', 'manager', 'waiter', 'kitchen', 'manager2', 'waiter2', 'waiter3', 'waiter4', 'waiter5', 'waiter6'];
 const roleOf = r => r.replace(/\d+$/, '');
 const email = r => `qa.${r.replace('_', '')}@dawat-qa.test`;
 const { data: rest } = await db.from('restaurants').select('id').eq('active', true).single();

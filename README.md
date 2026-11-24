@@ -21,7 +21,6 @@ screens, workflows and business rules are the same; the stack underneath changed
 | **Tables** | Layout grid, add / edit capacity / free / reserve / delete, bill-request badges |
 | **Menu** | Items and categories, veg / non-veg, availability, images (auto food photos) |
 | **Waiter** | Table grid, order modal with batches, edit orders, mark served / cancel |
-| **Queue Manager** | `/queue`: waiting list at the door with tokens, call / WhatsApp, live table status, merged tables (own `queue_manager` login) |
 | **Kitchen Display** | Live order feed, status flow, completed orders |
 | **Billing** | Bill composer with live preview, loyalty rewards, GST (CGST + SGST), cash / UPI / card, print & download receipts, bill history |
 | **Takeaway** | Parcel orders with tokens |

@@ -57,7 +57,6 @@ await insert('order_items', load('order_items'));
 await insert('bills', remapStaffCols(load('bills'), ['billed_by']));
 await insert('bill_items', load('bill_items'));
 await insert('order_cancellations', remapStaffCols(load('order_cancellations'), ['cancelled_by']));
-await insert('waitlist', remapStaffCols(load('waitlist'), ['created_by']));
 await insert('kot_jobs', load('kot_jobs'));
 await insert('discount_days', remapStaffCols(load('discount_days'), ['created_by']));
 await insert('counters', load('counters'));

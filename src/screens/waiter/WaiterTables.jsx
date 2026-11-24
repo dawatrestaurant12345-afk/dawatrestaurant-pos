@@ -18,7 +18,6 @@ export default function WaiterTables() {
   const [pendingTable, setPendingTable] = useState(null);
   const [customerCount, setCustomerCount] = useState(2);
   const [loading, setLoading] = useState(true);
-  const [heldFor, setHeldFor] = useState({}); // table number -> queue guest it is held for
   const [section, setSection] = useTableSection();
   const [showMerge, setShowMerge] = useState(false);
   const socket = useSocket();
@@ -34,33 +33,13 @@ export default function WaiterTables() {
     }
   };
 
-  // Tables the host at the door is holding for called queue guests
-  const loadQueue = async () => {
-    try {
-      const res = await axios.get('/api/waitlist');
-      // Seated families keep their (reserved) table until the order and bill; a guest called
-      // for a table right now wins over an older seated one
-      const map = {};
-      const byTime = (k) => (a, b) => new Date(a[k]) - new Date(b[k]);
-      res.data.filter(e => e.status === 'seated').sort(byTime('seatedAt'))
-        .forEach(e => (e.tableNumbers || []).forEach(n => { map[n] = e; }));
-      res.data.filter(e => e.status === 'called')
-        .forEach(e => (e.tableNumbers || []).forEach(n => { map[n] = e; }));
-      setHeldFor(map);
-    } catch {
-      // The queue is optional here: the tables still work without it
-    }
-  };
-
-  useEffect(() => { load(); loadQueue(); }, []);
+  useEffect(() => { load(); }, []);
 
   useEffect(() => {
     if (!socket) return;
     socket.on('table-updated', load);
-    socket.on('waitlist-updated', loadQueue);
     return () => {
       socket.off('table-updated', load);
-      socket.off('waitlist-updated', loadQueue);
     };
   }, [socket]);
 
@@ -77,21 +56,14 @@ export default function WaiterTables() {
       setSelectedTable(table);
       setShowOrderModal(true);
     } else if (table.status === 'available' || table.status === 'reserved') {
-      // A reserved table: the guests it was held for have arrived
-      const guest = table.status === 'reserved' && !clicked.mergedInto ? heldFor[table.tableNumber] || null : null;
-      setPendingTable({ ...table, guest });
-      setCustomerCount(guest?.partySize || 2);
+      setPendingTable(table);
+      setCustomerCount(2);
       setShowCustomerModal(true);
     }
   };
 
   const startOrder = () => {
-    const guest = pendingTable.guest;
-    setSelectedTable({
-      ...pendingTable,
-      customerCount,
-      ...(guest ? { guestName: guest.name, guestPhone: guest.phone } : {}),
-    });
+    setSelectedTable({ ...pendingTable, customerCount });
     setShowCustomerModal(false);
     setShowOrderModal(true);
   };
@@ -155,8 +127,6 @@ export default function WaiterTables() {
               const shownStatus = mainOf ? (mainOf.status === 'occupied' ? 'occupied' : 'reserved') : t.status;
               const cfg = statusConfig[shownStatus] || statusConfig.reserved;
               const clickable = !t.mergedInto || Boolean(mainOf);
-              // Only a reserved table is waiting for its queue guest's order
-              const guest = t.status === 'reserved' && !t.mergedInto ? heldFor[t.tableNumber] : null;
               return (
                 <button
                   key={t._id}
@@ -185,12 +155,6 @@ export default function WaiterTables() {
 
                   {t.status === 'occupied' && t.customerCount > 0 && (
                     <div className="wt-card-guests">{t.customerCount} guests</div>
-                  )}
-
-                  {guest && (
-                    <div className="wt-card-guests" style={{ background: '#FEEBC8', color: '#9C4221', fontWeight: 800 }}>
-                      {guest.status === 'seated' ? 'Seated' : 'Allocated to'}: #{guest.tokenNumber} {guest.name} ({guest.partySize})
-                    </div>
                   )}
 
                   {!t.mergedInto && tables.some(x => x.mergedInto === t.tableNumber) && (
@@ -228,13 +192,6 @@ export default function WaiterTables() {
               <button className="btn btn-ghost btn-sm" onClick={() => setShowCustomerModal(false)}><XIcon size={16} /></button>
             </div>
             <div className="modal-body">
-              {pendingTable.guest && (
-                <div className="wt-hint" style={{ marginBottom: 12 }}>
-                  Queue guest <strong>#{pendingTable.guest.tokenNumber} {pendingTable.guest.name}</strong> ({pendingTable.guest.partySize} guests)
-                  {pendingTable.guest.tableNumbers?.length > 1 ? ` at ${pendingTable.guest.tableNumbers.map(n => `T${tableLabel(n)}`).join(' + ')}` : ''}.
-                  {pendingTable.guest.status === 'called' ? ' Starting the order marks them as seated.' : ''}
-                </div>
-              )}
               <p className="text-sm text-muted" style={{ marginBottom: 20 }}>How many guests are seated?</p>
               <div className="wt-guest-picker">
                 <button
@@ -248,7 +205,7 @@ export default function WaiterTables() {
                 </div>
                 <button
                   className="wt-guest-btn"
-                  onClick={() => setCustomerCount(c => Math.min(Math.max(pendingTable.capacity, pendingTable.guest?.partySize || 0), c + 1))}
+                  onClick={() => setCustomerCount(c => Math.min(pendingTable.capacity, c + 1))}
                   aria-label="Increase"
                 >+</button>
               </div>

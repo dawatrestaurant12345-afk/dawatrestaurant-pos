@@ -2,7 +2,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { request, type APIRequestContext } from '@playwright/test';
 
 // Shared helpers for the QA suite.
-export const ROLES = ['admin', 'manager', 'waiter', 'kitchen', 'queue_manager'] as const;
+export const ROLES = ['admin', 'manager', 'waiter', 'kitchen'] as const;
 export type Role = typeof ROLES[number];
 export const BASE = process.env.QA_BASE_URL || 'http://localhost:3000';
 export const authFile = (role: Role) => `e2e/.auth/${role}.json`;

@@ -78,7 +78,7 @@ const tableQueue = [];
 
 // ─── staff behaviour ─────────────────────────────────────────────────────────
 async function captainOpenScreen(s) {
-  await Promise.all([s.req('GET', '/api/tables'), s.req('GET', '/api/waitlist')]);
+  await s.req('GET', '/api/tables');
 }
 
 // Like the app: every "Send to Kitchen" carries a request key; a repeat of the same send reuses it
@@ -257,8 +257,8 @@ async function accidents(cap, cap2, man, man2, tableA, tableB) {
 // ─── run ─────────────────────────────────────────────────────────────────────
 const target = BASE.includes('localhost') ? 'local' : 'live';
 console.log(`Rush on ${BASE}: ${SEATINGS} table seatings + ${PARCELS} parcels, KOT check ${KOT ? 'on' : 'off'}`);
-const [admin, manager, manager2, kitchen, queue, ...caps] = await Promise.all(
-  ['ADMIN', 'MANAGER', 'MANAGER2', 'KITCHEN', 'QUEUE_MANAGER', 'WAITER', 'WAITER2', 'WAITER3', 'WAITER4', 'WAITER5', 'WAITER6'].map(k => new Staff(k).login()));
+const [admin, manager, manager2, kitchen, ...caps] = await Promise.all(
+  ['ADMIN', 'MANAGER', 'MANAGER2', 'KITCHEN', 'WAITER', 'WAITER2', 'WAITER3', 'WAITER4', 'WAITER5', 'WAITER6'].map(k => new Staff(k).login()));
 menu = (await admin.req('GET', '/api/menu?available=true')).body.filter(m => Number(m.price) > 0);
 const tables = (await admin.req('GET', '/api/tables')).body.filter(t => t.status === 'available' && !t.mergedInto).map(t => t.tableNumber);
 const chaosTables = tables.splice(0, 2);
@@ -271,7 +271,7 @@ const workers = [
   parcels(manager2, PARCELS),
   accidents(caps[0], caps[1], manager, manager2, chaosTables[0], chaosTables[1]),
 ];
-const bg = [kitchenLoop(kitchen), cashier(manager), cashier(manager2), adminLoop(admin), (async () => { while (!rushOver) { await queue.req('GET', '/api/waitlist'); await sleep(4000); } })()];
+const bg = [kitchenLoop(kitchen), cashier(manager), cashier(manager2), adminLoop(admin)];
 await Promise.all(workers);
 // wait for the cashiers to finish
 while (billQueue.length) await sleep(500);

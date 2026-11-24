@@ -27,6 +27,5 @@ export async function requirePageRole(roles: string[]) {
 export function homeFor(role: string) {
   return role === 'admin' || role === 'manager' ? '/admin/dashboard'
     : role === 'waiter' ? '/waiter/tables'
-    : role === 'queue_manager' ? '/queue'
     : '/kitchen/orders';
 }

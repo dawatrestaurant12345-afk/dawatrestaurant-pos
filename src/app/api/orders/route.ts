@@ -2,8 +2,7 @@ import { ApiError, json, readBody, route } from '@/server/http';
 import { requireStaff } from '@/server/auth';
 import { db, must, rpc } from '@/server/db';
 import { ACTIVE_STATUSES_FILTER, ORDER_SELECT, getOrder } from '@/server/data';
-import { orderDoc, waitlistDoc } from '@/server/mappers';
-import { seatGuestAtTable } from '@/server/waitlist';
+import { orderDoc } from '@/server/mappers';
 import { checkForTable, joinedTablesByMain, priceItems, resolveOrderTable, restoreItemTables } from '@/server/orders';
 import { broadcast, orderMessages, staffMessage } from '@/server/realtime';
 import { toPositiveInt } from '@/server/validate';
@@ -60,7 +59,7 @@ export const POST = route(async (req) => {
   const ctx = await requireStaff();
   const body = await readBody(req);
 
-  if (ctx.user.role === 'kitchen' || ctx.user.role === 'queue_manager') {
+  if (ctx.user.role === 'kitchen') {
     throw new ApiError(403, 'This account cannot place orders');
   }
 
@@ -86,7 +85,7 @@ export const POST = route(async (req) => {
 
   const items = await priceItems(body.items, restaurantId);
   const notes = String(body.notes || '').slice(0, 300);
-  // Name / phone typed by staff (takeaway or a queue guest); there are no customer accounts
+  // Name / phone typed by staff (takeaway); there are no customer accounts
   const customerName = String(body.customerName || (isTakeaway ? 'Takeaway Customer' : `Table ${tableLabel(tableNum)} Guest`)).slice(0, 80);
   const customerPhone = String(body.customerPhone || '').slice(0, 20);
   const customerCount = toPositiveInt(body.customerCount, { min: 1, max: 100 }) || 1;
@@ -131,16 +130,6 @@ export const POST = route(async (req) => {
   }
   // Kitchen KOT: the whole order, or only the dishes just added
   await queueKot(restaurantId, order, result.created ? { kind: 'new' } : { kind: 'additional', batch: order.batchCount || 1 });
-
-  // A new order on a table held for a queue guest means that guest has sat down
-  if (result.created && tableNum) {
-    try {
-      const seated = await seatGuestAtTable(restaurantId, tableNum);
-      if (seated) await broadcast([staffMessage(restaurantId, 'waitlist-updated', waitlistDoc(seated))]);
-    } catch (err) {
-      console.error('Could not update the waiting list:', err); // the order itself went through
-    }
-  }
 
   if (!result.created) {
     await broadcast([...orderMessages('order-updated', order), staffMessage(restaurantId, 'table-updated')]);

@@ -10,7 +10,6 @@ import { broadcast, orderMessages, staffMessage } from '@/server/realtime';
 // POST /api/orders/:id/cancel (admin / manager only, records the reason, prints a CANCELLED KOT).
 export const PUT = route(async (req, { id }) => {
   const ctx = await requireStaff();
-  if (ctx.user.role === 'queue_manager') throw new ApiError(403, 'Not authorized');
   const { status } = await readBody(req);
   if (status === 'cancelled') {
     throw new ApiError(403, 'Only the admin or manager can cancel an order (use Cancel order).');

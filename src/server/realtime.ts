@@ -3,7 +3,7 @@ import { env } from './env';
 import type { OrderDoc } from './mappers';
 
 // Supabase Realtime Broadcast topics (private; enforced by RLS on realtime.messages):
-//   staff-<restaurantId>     all signed-in staff (admin, manager, waiter, kitchen, queue)
+//   staff-<restaurantId>     all signed-in staff (admin, manager, waiter, kitchen)
 //   public-<restaurantId>    menu / categories (public data, e.g. the view-only QR menu)
 
 export const staffTopic = (restaurantId: string) => `staff-${restaurantId}`;

@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import PasswordInput from '../../components/shared/PasswordInput';
-import { ChefHatIcon, ConciergeBellIcon, CrownIcon, ListOrderedIcon, UserCogIcon, XIcon } from 'lucide-react';
+import { ChefHatIcon, ConciergeBellIcon, CrownIcon, UserCogIcon, XIcon } from 'lucide-react';
 
 const emptyForm = { name: '', email: '', password: '', role: 'waiter' };
 
@@ -66,12 +66,11 @@ export default function Staff() {
     }
   };
 
-  const roleColors = { admin: 'badge-purple', manager: 'badge-green', waiter: 'badge-blue', kitchen: 'badge-orange', queue_manager: 'badge-blue' };
+  const roleColors = { admin: 'badge-purple', manager: 'badge-green', waiter: 'badge-blue', kitchen: 'badge-orange' };
   const roleIcons = {
     admin: <CrownIcon size={18} />, manager: <UserCogIcon size={18} />, waiter: <ConciergeBellIcon size={18} />,
-    kitchen: <ChefHatIcon size={18} />, queue_manager: <ListOrderedIcon size={18} />,
+    kitchen: <ChefHatIcon size={18} />,
   };
-  const roleLabels = { queue_manager: 'queue managers' };
 
   return (
     <div>
@@ -81,12 +80,12 @@ export default function Staff() {
       </div>
       <div className="page-body">
         <div className="stat-grid">
-          {['admin', 'manager', 'waiter', 'kitchen', 'queue_manager'].map(role => (
+          {['admin', 'manager', 'waiter', 'kitchen'].map(role => (
             <div key={role} className="stat-card">
-              <div className={`stat-icon ${role === 'admin' ? 'purple' : role === 'manager' ? 'green' : role === 'waiter' || role === 'queue_manager' ? 'blue' : 'orange'}`}>{roleIcons[role]}</div>
+              <div className={`stat-icon ${role === 'admin' ? 'purple' : role === 'manager' ? 'green' : role === 'waiter' ? 'blue' : 'orange'}`}>{roleIcons[role]}</div>
               <div>
                 <div className="stat-value">{users.filter(u => u.role === role).length}</div>
-                <div className="stat-label" style={{ textTransform: 'capitalize' }}>{roleLabels[role] || `${role}s`}</div>
+                <div className="stat-label" style={{ textTransform: 'capitalize' }}>{`${role}s`}</div>
               </div>
             </div>
           ))}
@@ -105,7 +104,7 @@ export default function Staff() {
                     </div>
                   </td>
                   <td className="text-sm">{u.email}</td>
-                  <td><span className={`badge ${roleColors[u.role]}`}>{u.role === 'queue_manager' ? 'queue manager' : u.role}</span></td>
+                  <td><span className={`badge ${roleColors[u.role]}`}>{u.role}</span></td>
                   <td>
                     <span className={`badge ${u.active ? 'badge-green' : 'badge-red'}`}>
                       {u.active ? 'Active' : 'Inactive'}
@@ -157,7 +156,6 @@ export default function Staff() {
                   <select className="form-select" value={form.role} onChange={e => setForm(p => ({ ...p, role: e.target.value }))}>
                     <option value="waiter">Waiter</option>
                     <option value="kitchen">Kitchen Staff</option>
-                    <option value="queue_manager">Queue Manager (waiting list at the door)</option>
                     <option value="manager">Manager (everything except Reports, Staff, Settings)</option>
                     <option value="admin">Admin</option>
                   </select>

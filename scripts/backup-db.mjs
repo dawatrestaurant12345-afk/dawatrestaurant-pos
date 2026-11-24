@@ -11,7 +11,7 @@ const db = createClient(url, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { pe
 
 const TABLES = [
   'restaurants', 'staff', 'restaurant_tables', 'categories', 'menu_items', 'orders', 'order_items',
-  'bills', 'bill_items', 'order_cancellations', 'waitlist', 'kot_jobs', 'discount_days', 'counters',
+  'bills', 'bill_items', 'order_cancellations', 'kot_jobs', 'discount_days', 'counters',
   'order_request_keys', 'customers', 'customer_rewards', 'customer_orders', 'loyalty_settings', 'loyalty_milestones',
 ];
 const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');

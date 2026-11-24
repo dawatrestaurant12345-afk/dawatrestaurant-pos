@@ -26,7 +26,7 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const signedIn = Boolean(data?.claims?.sub);
   const path = request.nextUrl.pathname;
-  if (!signedIn && /^\/(admin|waiter|kitchen|queue)(\/|$)/.test(path)) {
+  if (!signedIn && /^\/(admin|waiter|kitchen)(\/|$)/.test(path)) {
     const login = request.nextUrl.clone();
     login.pathname = '/login';
     login.search = '';

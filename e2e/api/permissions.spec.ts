@@ -10,7 +10,6 @@ const STAFF: Role[] = [...ROLES];
 const NOT_KITCHEN: Role[] = ['admin', 'manager', 'waiter'];
 const MANAGER: Role[] = ['admin', 'manager'];
 const ADMIN: Role[] = ['admin'];
-const QUEUE: Role[] = ['admin', 'manager', 'waiter', 'queue_manager'];
 const ORDERING: Role[] = ['admin', 'manager', 'waiter'];
 
 type Probe = { method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'; path: string; allowed: Role[]; body?: unknown };
@@ -58,9 +57,6 @@ const probes: Probe[] = [
   { method: 'POST', path: '/api/users', allowed: ADMIN, body: {} },
   { method: 'PUT', path: `/api/users/${FAKE}`, allowed: ADMIN, body: {} },
   { method: 'DELETE', path: `/api/users/${FAKE}`, allowed: ADMIN },
-  { method: 'GET', path: '/api/waitlist', allowed: QUEUE },
-  { method: 'POST', path: '/api/waitlist', allowed: QUEUE, body: {} },
-  { method: 'PATCH', path: `/api/waitlist/${FAKE}`, allowed: QUEUE, body: {} },
   // Rotating the print key would break the real printer setup: only DENIED roles are probed
   { method: 'POST', path: '/api/kitchen-printer/key', allowed: [] },
   { method: 'POST', path: '/api/kitchen-printer/test', allowed: ADMIN },

@@ -7,7 +7,7 @@ import { ApiError } from './http';
 // Sent with 401/403 when the staff login itself is no longer valid (expired, deactivated...)
 export const SESSION_INVALID = 'SESSION_INVALID';
 
-export type StaffRow = { id: string; restaurant_id: string; name: string; email: string; role: 'admin' | 'manager' | 'waiter' | 'kitchen' | 'queue_manager'; active: boolean };
+export type StaffRow = { id: string; restaurant_id: string; name: string; email: string; role: 'admin' | 'manager' | 'waiter' | 'kitchen'; active: boolean };
 export type RestaurantRow = Record<string, any> & { id: string; name: string; gst_rate: number | string; active: boolean };
 
 export type StaffContext = { kind: 'staff'; user: StaffRow; restaurant: RestaurantRow; restaurantId: string };
@@ -28,7 +28,8 @@ export async function lookupStaff(): Promise<StaffLookup> {
     .select('id, restaurant_id, name, email, role, active, restaurants(*)')
     .eq('id', userId)
     .maybeSingle();
-  if (!staff) return { ok: false, reason: 'invalid' };
+  // A login whose role no longer exists (e.g. the old queue manager) cannot use the POS
+  if (!staff || !['admin', 'manager', 'waiter', 'kitchen'].includes(staff.role)) return { ok: false, reason: 'invalid' };
   if (!staff.active) return { ok: false, reason: 'deactivated' };
   const restaurant = (staff as any).restaurants as RestaurantRow | null;
   if (!restaurant || !restaurant.active) return { ok: false, reason: 'restaurant-inactive' };
@@ -62,19 +63,9 @@ export function assertManager(ctx: StaffContext) {
   if (!isManagerRole(ctx.user.role)) throw new ApiError(403, 'Manager access required');
 }
 
-// "Waiter-level" actions (orders, tables, customers). The kitchen and the queue manager
-// at the door have their own screens and may not do these.
+// "Waiter-level" actions (orders, tables). The kitchen has its own screen and may not do these.
 export function assertNotKitchen(ctx: StaffContext) {
-  if (ctx.user.role === 'kitchen' || ctx.user.role === 'queue_manager') throw new ApiError(403, 'Not authorized');
-}
-
-// The waiting list at the door: the queue manager, plus everyone who works the floor.
-export const QUEUE_ROLES = ['queue_manager', 'admin', 'manager', 'waiter'];
-
-export async function requireQueueAccess(): Promise<StaffContext> {
-  const ctx = await requireStaff();
-  if (!QUEUE_ROLES.includes(ctx.user.role)) throw new ApiError(403, 'Not authorized');
-  return ctx;
+  if (ctx.user.role === 'kitchen') throw new ApiError(403, 'Not authorized');
 }
 
 export async function requireAdmin(): Promise<StaffContext> {

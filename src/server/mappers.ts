@@ -71,27 +71,6 @@ export function tableDoc(t: Row) {
   };
 }
 
-export function waitlistDoc(w: Row) {
-  return {
-    _id: w.id,
-    tokenNumber: w.token_number,
-    name: w.name,
-    phone: w.phone,
-    partySize: w.party_size,
-    notes: w.notes,
-    status: w.status,
-    tableNumber: w.table_number,
-    tableNumbers: Array.isArray(w.table_numbers) && w.table_numbers.length
-      ? w.table_numbers
-      : (w.table_number ? [w.table_number] : []),
-    calledAt: w.called_at,
-    seatedAt: w.seated_at,
-    closedAt: w.closed_at,
-    createdAt: w.created_at,
-    updatedAt: w.updated_at,
-  };
-}
-
 export function categoryDoc(c: Row) {
   return {
     _id: c.id,

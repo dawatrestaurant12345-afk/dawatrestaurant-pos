@@ -145,8 +145,6 @@ export default function OrderModal({ table, onClose, onSuccess }) {
           items: cart,
           requestKey: sendKey.current,
           customerCount: table.customerCount || 1,
-          // A guest from the waiting queue: their name and number go on the order and bill
-          ...(table.guestName ? { customerName: table.guestName, customerPhone: table.guestPhone } : {}),
         });
         toast.success('Order placed & sent to kitchen!');
       }

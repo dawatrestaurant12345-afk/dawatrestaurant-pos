@@ -15,4 +15,4 @@ export const toPositiveInt = (value: unknown, { min = 1, max = Number.MAX_SAFE_I
   return n;
 };
 
-export const ROLES = ['admin', 'manager', 'waiter', 'kitchen', 'queue_manager'];
+export const ROLES = ['admin', 'manager', 'waiter', 'kitchen'];
