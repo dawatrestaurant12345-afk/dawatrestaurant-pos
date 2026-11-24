@@ -18,13 +18,6 @@ const MenuIcon = () => (
   </svg>
 );
 
-const NoteIcon = () => (
-  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-    <rect x="4.5" y="3" width="15" height="18" rx="2.2" stroke="#1d1712" strokeWidth="2.2" />
-    <path d="M8 8h8M8 12h8M8 16h5" stroke="#1d1712" strokeWidth="2.2" strokeLinecap="round" />
-  </svg>
-);
-
 const WifiIcon = () => (
   <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
     <path d="M2.5 9a14 14 0 0 1 19 0" stroke="#1d1712" strokeWidth="2.4" strokeLinecap="round" />
@@ -140,7 +133,6 @@ export default function GuestWelcome({ name, links }) {
           <Row icon={<WhatsAppIcon />} label="WhatsApp" href={wa || undefined} external onClick={missing('WhatsApp')} />
           <Row icon={<GoogleIcon />} label="Leave a Google Review"
             href={links.googleReviewUrl || undefined} external onClick={missing('Google Review')} />
-          <Row icon={<NoteIcon />} label="Please Note" href="/terms" />
         </ul>
 
         <footer className="gw-footer">
