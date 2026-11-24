@@ -1,9 +1,9 @@
 import { requireAdmin, requireManager } from '@/server/auth';
 import { db } from '@/server/db';
 import { ApiError, json, readBody, route } from '@/server/http';
-import { printerSettings } from '@/server/kot';
+import { KITCHEN_MODES, kitchenMode, printerSettings } from '@/server/kot';
 
-// Settings -> Kitchen Printer, and the KOT alert for admin / manager.
+// Settings -> Kitchen Mode / Kitchen Printer, and the KOT alert for admin / manager.
 async function status(restaurantId: string) {
   const { data: r } = await db().from('restaurants').select('*').eq('id', restaurantId).single();
   const { data: waiting } = await db().from('kot_jobs').select('id, created_at, last_error')
@@ -25,7 +25,7 @@ export const GET = route(async () => {
   return json(await status(ctx.restaurantId));
 });
 
-// Admin: printer IP / port / paper width / copies / KOT for cancelled dishes
+// Admin: kitchen mode, printer IP / port / paper width / copies / KOT for cancelled dishes
 export const PUT = route(async (req) => {
   const ctx = await requireAdmin();
   const body = await readBody(req);
@@ -48,9 +48,30 @@ export const PUT = route(async (req) => {
     update.kot_copies = copies;
   }
   if (body.printCancelled !== undefined) update.kot_print_cancelled = Boolean(body.printCancelled);
+
+  // Kitchen Mode: printing needs the print key and the printer IP first
+  const { data: cur } = await db().from('restaurants').select('*').eq('id', ctx.restaurantId).single();
+  if (body.mode !== undefined) {
+    if (!KITCHEN_MODES.includes(body.mode)) throw new ApiError(400, 'Choose Kitchen Tablet, Thermal Printer or Both');
+    if (cur && !('kitchen_mode' in cur)) throw new ApiError(400, 'Run the Kitchen Mode SQL in Supabase first.');
+    update.kitchen_mode = body.mode;
+  }
+  const mode = (update.kitchen_mode as string) ?? kitchenMode(cur);
+  const ip = (update.printer_ip as string) ?? cur?.printer_ip ?? '';
+  if (mode !== 'tablet') {
+    if (!cur?.print_agent_key_hash) throw new ApiError(400, 'To print KOTs, first create the print key below and start the print program on the manager PC.');
+    if (!ip) throw new ApiError(400, body.ip !== undefined && body.mode === undefined
+      ? 'KOTs are printing. Switch Kitchen Mode to Kitchen Tablet before removing the printer IP.'
+      : 'To print KOTs, first enter and save the printer IP.');
+  }
+
   if (Object.keys(update).length) {
     const { error } = await db().from('restaurants').update(update).eq('id', ctx.restaurantId);
     if (error) throw new ApiError(400, error.message);
+  }
+  // Switched to Kitchen Tablet: KOTs still waiting must not suddenly print later
+  if (update.kitchen_mode === 'tablet') {
+    await db().from('kot_jobs').delete().eq('restaurant_id', ctx.restaurantId).neq('status', 'printed');
   }
   return json(await status(ctx.restaurantId));
 }, 400);

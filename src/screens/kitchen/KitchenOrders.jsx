@@ -249,7 +249,16 @@ export default function KitchenOrders() {
   const [loading, setLoading] = useState(true);
   const orders = uniqueById(rawOrders);
   const [filter, setFilter] = useState('active');
+  const [kitchenMode, setKitchenMode] = useState('');
   const socket = useSocket();
+
+  // Settings -> Kitchen Mode: in Thermal Printer mode this screen is optional
+  useEffect(() => {
+    const check = () => axios.get('/api/kitchen-mode').then(r => setKitchenMode(r.data.mode)).catch(() => {});
+    check();
+    const t = setInterval(check, 60000);
+    return () => clearInterval(t);
+  }, []);
 
   const load = async () => {
     let res;
@@ -377,6 +386,14 @@ export default function KitchenOrders() {
       </div>
 
       <div style={{ padding: 20, background: '#F7F8FA', minHeight: 'calc(100vh - 70px)' }}>
+        {kitchenMode === 'printer' && (
+          <div role="status" style={{
+            background: '#EBF8FF', border: '1px solid #90CDF4', color: '#2C5282', borderRadius: 10,
+            padding: '10px 14px', fontSize: 14, fontWeight: 600, marginBottom: 16,
+          }}>
+            🖨️ KOTs are printing on the kitchen printer. This screen is optional: it still shows every order.
+          </div>
+        )}
         {loading ? (
           <Loader label="Loading orders…" />
         ) : orders.length === 0 ? (

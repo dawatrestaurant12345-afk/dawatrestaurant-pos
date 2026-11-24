@@ -4,8 +4,14 @@ import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 
-// Settings → Kitchen Printer: printer IP / paper / copies, the print program's status,
-// the print key for the manager PC, and Test Print.
+// Settings → Kitchen: Kitchen Mode (tablet / printer / both), then the printer setup:
+// printer IP / paper / copies, the print program's status, the print key and Test Print.
+
+const MODES = [
+  { key: 'tablet',  icon: '📱', title: 'Kitchen Tablet',  text: 'Orders show on the kitchen screen. Nothing is printed.' },
+  { key: 'printer', icon: '🖨️', title: 'Thermal Printer', text: 'A KOT slip prints in the kitchen. No tablet needed.' },
+  { key: 'both',    icon: '📱🖨️', title: 'Both',          text: 'The slip prints AND the order shows on the tablet.' },
+];
 
 const ago = (iso, now) => {
   if (!iso) return null;
@@ -20,6 +26,8 @@ export default function KitchenPrinter() {
   const [form, setForm] = useState({ ip: '', port: 9100, width: 80, copies: 1, printCancelled: true });
   const [saving, setSaving] = useState(false);
   const [newKey, setNewKey] = useState('');
+  const [modeSaving, setModeSaving] = useState('');
+  const [showSetup, setShowSetup] = useState(false);
 
   const load = async (fillForm = false) => {
     try {
@@ -51,6 +59,23 @@ export default function KitchenPrinter() {
     }
   };
 
+  const chooseMode = async (mode) => {
+    if (mode === st.mode || modeSaving) return;
+    if (mode === 'tablet' && st.waiting > 0 &&
+      !window.confirm(`${st.waiting} KOT${st.waiting > 1 ? 's are' : ' is'} still waiting to print. Switching to Kitchen Tablet clears ${st.waiting > 1 ? 'them' : 'it'} so ${st.waiting > 1 ? 'they do' : 'it does'} not print later. Continue?`)) return;
+    setModeSaving(mode);
+    try {
+      const res = await axios.put('/api/kitchen-printer', { mode });
+      setSt(res.data);
+      toast.success(`Kitchen Mode: ${MODES.find(m => m.key === mode).title}`);
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Could not change the mode', { duration: 6000 });
+      if (mode !== 'tablet') setShowSetup(true);
+    } finally {
+      setModeSaving('');
+    }
+  };
+
   const createKey = async () => {
     if (st?.keySet && !window.confirm('Create a NEW print key? The print program on the manager PC stops working until you paste the new key into its config.json.')) return;
     try {
@@ -76,7 +101,7 @@ export default function KitchenPrinter() {
   if (st.error) {
     return (
       <div className="card">
-        <h3 style={{ fontFamily: 'Inter', fontWeight: 700, fontSize: '1rem' }}>Kitchen Printer</h3>
+        <h3 style={{ fontFamily: 'Inter', fontWeight: 700, fontSize: '1rem' }}>Kitchen</h3>
         <p className="text-sm text-muted">Could not load. Run the KOT printing SQL in Supabase first.</p>
       </div>
     );
@@ -84,6 +109,8 @@ export default function KitchenPrinter() {
 
   const seenSecs = st.agentSeenAt ? (new Date(st.now) - new Date(st.agentSeenAt)) / 1000 : Infinity;
   const online = seenSecs < 30;
+  const printing = st.mode !== 'tablet';
+  const setupOpen = printing || showSetup;
   const status = !st.keySet
     ? { color: '#718096', bg: '#F7FAFC', text: 'Not set up yet. Create a print key below.' }
     : online
@@ -92,9 +119,49 @@ export default function KitchenPrinter() {
 
   return (
     <form className="card" onSubmit={save}>
-      <h3 style={{ fontFamily: 'Inter', fontWeight: 700, fontSize: '1rem', marginBottom: 4 }}>Kitchen Printer (KOT)</h3>
+      <h3 style={{ fontFamily: 'Inter', fontWeight: 700, fontSize: '1rem', marginBottom: 4 }}>Kitchen Mode</h3>
+      <p className="text-sm text-muted" style={{ marginBottom: 10 }}>
+        How the kitchen gets new orders. Changes work immediately.
+      </p>
+      <div role="radiogroup" aria-label="Kitchen Mode" style={{ display: 'grid', gap: 8, marginBottom: 14 }}>
+        {MODES.map(m => {
+          const on = st.mode === m.key;
+          return (
+            <button key={m.key} type="button" role="radio" aria-checked={on} onClick={() => chooseMode(m.key)}
+              disabled={Boolean(modeSaving)}
+              style={{
+                display: 'flex', alignItems: 'center', gap: 12, textAlign: 'left', cursor: 'pointer',
+                padding: '10px 12px', borderRadius: 10, background: on ? '#FFF7F2' : 'white',
+                border: on ? '2px solid #FF6B35' : '1px solid #E2E8F0', opacity: modeSaving && modeSaving !== m.key ? 0.6 : 1,
+              }}>
+              <span style={{
+                width: 18, height: 18, borderRadius: '50%', flexShrink: 0,
+                border: on ? '5px solid #FF6B35' : '2px solid #CBD5E0', background: 'white',
+              }} />
+              <span style={{ fontSize: 20, minWidth: 28 }}>{m.icon}</span>
+              <span style={{ flex: 1 }}>
+                <span style={{ display: 'block', fontWeight: 700, fontSize: 14, color: '#1A202C' }}>
+                  {m.title}{modeSaving === m.key ? ' · saving…' : ''}
+                </span>
+                <span style={{ display: 'block', fontSize: 12.5, color: '#718096' }}>{m.text}</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {!printing && (
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowSetup(v => !v)} style={{ marginBottom: setupOpen ? 12 : 0 }}>
+          {showSetup ? 'Hide printer setup' : 'Set up the kitchen printer'}
+        </button>
+      )}
+
+      {setupOpen && (<>
+      <h3 style={{ fontFamily: 'Inter', fontWeight: 700, fontSize: '1rem', margin: '4px 0', paddingTop: 12, borderTop: '1px solid #EDF2F7' }}>Kitchen Printer (KOT)</h3>
       <p className="text-sm text-muted" style={{ marginBottom: 12 }}>
-        KOTs print automatically on the kitchen printer through the print program on the manager PC.
+        {printing
+          ? 'KOTs print automatically on the kitchen printer through the print program on the manager PC.'
+          : 'Set up the printer here, then choose Thermal Printer or Both above.'}
       </p>
 
       <div style={{ background: status.bg, color: status.color, border: `1px solid ${status.color}33`, borderRadius: 8, padding: '8px 12px', fontSize: 13, fontWeight: 600, marginBottom: 8 }}>
@@ -161,6 +228,7 @@ export default function KitchenPrinter() {
           <button type="button" className="btn btn-ghost btn-sm" onClick={createKey}>{st.keySet ? 'Create new print key' : 'Create print key'}</button>
         )}
       </div>
+      </>)}
     </form>
   );
 }

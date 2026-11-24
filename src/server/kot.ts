@@ -16,8 +16,8 @@ export const newPrintKey = () => `dkp_${randomBytes(24).toString('base64url')}`;
 
 /**
  * Saves a KOT for the kitchen. Never throws: the order itself already went through, and the
- * Kitchen screen shows it anyway. Nothing is saved until the print program has been set up
- * (a print key exists), so KOTs don't pile up before there is a printer.
+ * Kitchen screen shows it anyway. Nothing is saved in Kitchen Tablet mode, or before the print
+ * program has been set up (a print key exists), so KOTs don't pile up without a printer.
  */
 export async function queueKot(
   restaurantId: string,
@@ -25,8 +25,8 @@ export async function queueKot(
   opts: { kind: KotKind; batch?: number; removed?: { name: string; quantity: number }[]; wholeOrder?: boolean; by?: string },
 ) {
   try {
-    const { data: r } = await db().from('restaurants').select('print_agent_key_hash, kot_print_cancelled').eq('id', restaurantId).maybeSingle();
-    if (!r?.print_agent_key_hash) return null;
+    const { data: r } = await db().from('restaurants').select('*').eq('id', restaurantId).maybeSingle();
+    if (!r?.print_agent_key_hash || !printsKot(r)) return null;
     if (opts.kind === 'cancelled' && r.kot_print_cancelled === false) return null;
 
     const items = kotItems(order, opts);
@@ -101,8 +101,19 @@ export async function agentRestaurant(req: { headers: Headers }) {
   }
 }
 
+// Settings -> Kitchen Mode: 'tablet' (Kitchen screen only), 'printer' (KOT slips only) or 'both'.
+export type KitchenMode = 'tablet' | 'printer' | 'both';
+export const KITCHEN_MODES: KitchenMode[] = ['tablet', 'printer', 'both'];
+export function kitchenMode(r: any): KitchenMode {
+  if (KITCHEN_MODES.includes(r?.kitchen_mode)) return r.kitchen_mode;
+  // Before the Kitchen Mode SQL is run: print as before (whenever a print key exists)
+  return r?.print_agent_key_hash ? 'both' : 'tablet';
+}
+export const printsKot = (r: any) => kitchenMode(r) !== 'tablet';
+
 export function printerSettings(r: any) {
   return {
+    mode: kitchenMode(r),
     ip: r?.printer_ip || '',
     port: Number(r?.printer_port) || 9100,
     width: Number(r?.printer_width) === 58 ? 58 : 80,

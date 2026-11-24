@@ -1,25 +1,24 @@
 import { test, expect, type APIRequestContext } from '@playwright/test';
-import { api, freeTable, menuItem, money, QA_TAG } from '../qa';
+import { api, freeTable, menuItem, money, QA_TAG, startTestPrinting, stopTestPrinting } from '../qa';
 
 // Phase 3 / 9 — restaurant workflows through the real API, on QA tables 16.1–16.4 only.
 // Every order carries the QA-TEST note; scripts/qa-cleanup.mjs removes all of it afterwards.
 
 let admin: APIRequestContext, manager: APIRequestContext, waiter: APIRequestContext, kitchen: APIRequestContext;
 let gstRate = 5;
+let savedPrinter: Awaited<ReturnType<typeof startTestPrinting>> | undefined;
 
 test.beforeAll(async () => {
   [admin, manager, waiter, kitchen] = await Promise.all([api('admin'), api('manager'), api('waiter'), api('kitchen')]);
-  // Safety: no real printer may be connected while test KOTs are created
-  const kp = await (await admin.get('/api/kitchen-printer')).json();
-  if (kp.ip || (kp.agentSeenAt && Date.now() - new Date(kp.agentSeenAt).getTime() < 10 * 60_000)) {
-    throw new Error('A kitchen printer/print program is active: test KOTs could print. Aborting.');
-  }
+  // KOT slips are checked here: printing on, to a fake printer (aborts if a real one is set up)
+  savedPrinter = await startTestPrinting('both');
   gstRate = (await (await admin.get('/api/restaurant')).json()).gstRate ?? 5;
   for (const t of [1601, 1602, 1603, 1604]) await freeTable(admin, t);
 });
 
 test.afterAll(async () => {
   for (const t of [1601, 1602, 1603, 1604]) await freeTable(admin, t).catch(() => {});
+  await stopTestPrinting(savedPrinter);
   await Promise.all([admin, manager, waiter, kitchen].map(c => c.dispose()));
 });
 

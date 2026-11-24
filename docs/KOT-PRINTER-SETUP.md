@@ -255,12 +255,15 @@ $stream = $client.GetStream(); $stream.Write($data, 0, $data.Length); $stream.Fl
    ```
    node agent.mjs
    ```
-   It shows `Dawat KOT print program started`. Now in POS Settings → Kitchen Printer click
+   It shows `Dawat KOT print program started`. Now in POS Settings → Kitchen ("Set up the kitchen printer") click
    **Test Print** → a **TEST PRINT** slip comes out in the kitchen and the window shows
    `Printed TEST KOT`. Press **Ctrl + C** to close it.
 5. **Install for good:** double-click **`install-startup.cmd`** → "Done".
    It now runs hidden and starts by itself every time Windows starts.
 6. POS → Settings → Kitchen Printer shows **🟢 Print program connected · a few sec ago**.
+7. **Switch printing on:** POS → Settings → **Kitchen Mode** → choose **🖨️ Thermal Printer**
+   (slips only) or **Both** (slips + kitchen tablet). Until you do this the POS stays on
+   **📱 Kitchen Tablet** and prints nothing. To stop printing (printer broken), choose Kitchen Tablet.
 
 ## Step 9 — Final tests (after Step 8)
 

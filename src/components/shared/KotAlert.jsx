@@ -31,7 +31,7 @@ export default function KotAlert() {
     return () => socket.off('kot-updated', check);
   }, [socket]);
 
-  if (!st?.keySet || !st.waiting || !st.oldestWaitingAt) return null;
+  if (!st?.keySet || st.mode === 'tablet' || !st.waiting || !st.oldestWaitingAt) return null;
   const waitingSecs = (new Date(st.now) - new Date(st.oldestWaitingAt)) / 1000;
   if (waitingSecs < 60) return null;
   const agentDown = !st.agentSeenAt || (new Date(st.now) - new Date(st.agentSeenAt)) / 1000 > 60;
