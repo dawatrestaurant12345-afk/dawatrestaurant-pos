@@ -81,14 +81,14 @@ export default function Sidebar({ role }) {
           </div>
         </div>
         <nav className="sidebar-nav">
-          <div className="nav-section-label">{role === 'kitchen' ? 'Kitchen Panel' : role === 'waiter' ? 'Waiter Panel' : role === 'manager' ? 'Manager Panel' : 'Admin Panel'}</div>
+          <div className="nav-section-label">{role === 'kitchen' ? 'Kitchen Panel' : role === 'waiter' ? 'Captain Panel' : role === 'manager' ? 'Manager Panel' : 'Admin Panel'}</div>
           {links.map(l => (
             <NavItem key={l.path} {...l} navigate={nav} location={location} onNavigate={() => setOpen(false)} />
           ))}
           {(role === 'admin' || role === 'manager') && (
             <>
               <div className="nav-section-label" style={{ marginTop: 8 }}>Quick Access</div>
-              <NavItem icon={<ConciergeBellIcon {...ico} />} label="Waiter View" path="/waiter/tables" navigate={nav} location={location} onNavigate={() => setOpen(false)} />
+              <NavItem icon={<ConciergeBellIcon {...ico} />} label="Captain View" path="/waiter/tables" navigate={nav} location={location} onNavigate={() => setOpen(false)} />
               <NavItem icon={<ChefHatIcon {...ico} />} label="Kitchen View" path="/kitchen/orders" navigate={nav} location={location} onNavigate={() => setOpen(false)} />
             </>
           )}
@@ -98,7 +98,7 @@ export default function Sidebar({ role }) {
             <div className="user-avatar">{user?.name?.charAt(0).toUpperCase()}</div>
             <div>
               <div className="user-name">{user?.name}</div>
-              <div className="user-role">{user?.role}</div>
+              <div className="user-role">{user?.role === 'waiter' ? 'captain' : user?.role}</div>
             </div>
           </div>
           <button className="logout-btn" onClick={handleLogout}>

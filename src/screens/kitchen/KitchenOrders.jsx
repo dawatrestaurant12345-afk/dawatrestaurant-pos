@@ -468,7 +468,7 @@ export default function KitchenOrders() {
           <div style={{ textAlign: 'center', padding: '80px 20px', color: '#718096' }}>
             <div style={{ fontSize: '4rem', marginBottom: 16 }}><CircleCheckIcon size={64} strokeWidth={1.5} /></div>
             <h2 style={{ fontFamily: 'Inter', fontWeight: 700 }}>No Active Orders</h2>
-            <p style={{ marginTop: 8 }}>Waiting for new orders from waiters...</p>
+            <p style={{ marginTop: 8 }}>Waiting for new orders from captains...</p>
           </div>
         ) : filter === 'active' ? (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 16 }}>

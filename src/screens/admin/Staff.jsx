@@ -85,7 +85,7 @@ export default function Staff() {
               <div className={`stat-icon ${role === 'admin' ? 'purple' : role === 'manager' ? 'green' : role === 'waiter' ? 'blue' : 'orange'}`}>{roleIcons[role]}</div>
               <div>
                 <div className="stat-value">{users.filter(u => u.role === role).length}</div>
-                <div className="stat-label" style={{ textTransform: 'capitalize' }}>{`${role}s`}</div>
+                <div className="stat-label" style={{ textTransform: 'capitalize' }}>{role === 'waiter' ? 'captains' : `${role}s`}</div>
               </div>
             </div>
           ))}
@@ -104,7 +104,7 @@ export default function Staff() {
                     </div>
                   </td>
                   <td className="text-sm">{u.email}</td>
-                  <td><span className={`badge ${roleColors[u.role]}`}>{u.role}</span></td>
+                  <td><span className={`badge ${roleColors[u.role]}`}>{u.role === 'waiter' ? 'captain' : u.role}</span></td>
                   <td>
                     <span className={`badge ${u.active ? 'badge-green' : 'badge-red'}`}>
                       {u.active ? 'Active' : 'Inactive'}
@@ -154,7 +154,7 @@ export default function Staff() {
                 <div className="form-group">
                   <label className="form-label">Role</label>
                   <select className="form-select" value={form.role} onChange={e => setForm(p => ({ ...p, role: e.target.value }))}>
-                    <option value="waiter">Waiter</option>
+                    <option value="waiter">Captain (takes orders)</option>
                     <option value="kitchen">Kitchen Staff</option>
                     <option value="manager">Manager (everything except Reports, Staff, Settings)</option>
                     <option value="admin">Admin</option>
