@@ -117,18 +117,17 @@ export default function BillComposer({ order, onBilled }) {
         )}
       </div>
 
-      <div style={{ marginBottom: 16 }}>
-        <BillPaper bill={draftBill} />
-      </div>
-
-      <div className="card">
+      {/* The button sits above the bill, so the cashier does not have to scroll down to it */}
+      <div className="card" style={{ marginBottom: 16, padding: 14 }}>
         <button className="btn btn-success w-full btn-lg" onClick={generate} disabled={generating}>
           {generating ? 'Generating…' : `Generate & Print Bill — ₹${totals.totalAmount}`}
         </button>
-        <p className="text-sm text-muted" style={{ marginTop: 8, textAlign: 'center' }}>
+        <p className="text-sm text-muted" style={{ marginTop: 8, marginBottom: 0, textAlign: 'center' }}>
           Generate the bill only after collecting the payment.
         </p>
       </div>
+
+      <BillPaper bill={draftBill} />
     </div>
   );
 }
