@@ -10,6 +10,7 @@ import BillReceipt from '../../components/billing/BillReceipt';
 import BillableOrderList from '../../components/billing/BillableOrderList';
 import EditBillModal from '../../components/billing/EditBillModal';
 import { printReceipt, receiptBillNo } from '../../components/billing/receipt';
+import { DEFAULT_BILL_COPIES, getBillCopies, setBillCopies } from '../../components/billing/bill-copies';
 import { ReceiptIcon } from 'lucide-react';
 import { tableLabel } from '@/lib/tables';
 
@@ -30,6 +31,10 @@ export default function Billing() {
   const [lastBill, setLastBill] = useState(null);
   const [tab, setTab] = useState('generate');
   const [editBill, setEditBill] = useState(null); // Bill History → Edit & Print
+  // How many copies this computer prints of every bill (remembered on this computer)
+  const [copies, setCopies] = useState(DEFAULT_BILL_COPIES);
+  useEffect(() => { setCopies(getBillCopies()); }, []);
+  const chooseCopies = (n) => { setCopies(n); setBillCopies(n); toast.success(`Bills will print ${n} cop${n === 1 ? 'y' : 'ies'} on this computer`); };
 
   const loadOrders = useCallback(async () => {
     try {
@@ -85,6 +90,14 @@ export default function Billing() {
       <div className="page-header">
         <h1>Billing</h1>
         <div className="flex-gap">
+          <div role="group" aria-label="Print copies" title="How many copies of each bill this computer prints"
+            style={{ display: 'flex', alignItems: 'center', gap: 4, marginRight: 8, fontSize: 12, fontWeight: 600, color: '#4A5568' }}>
+            Print copies:
+            {[1, 2, 3].map(n => (
+              <button key={n} type="button" onClick={() => chooseCopies(n)} aria-pressed={copies === n}
+                className={`btn btn-sm ${copies === n ? 'btn-primary' : 'btn-ghost'}`} style={{ minWidth: 30, padding: '4px 8px' }}>{n}</button>
+            ))}
+          </div>
           <button className={`btn btn-sm ${tab === 'generate' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => setTab('generate')}>Generate Bill</button>
           <button className={`btn btn-sm ${tab === 'history' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => setTab('history')}>Bill History</button>
         </div>

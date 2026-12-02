@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import DigitalMenuQRModal from '../../components/shared/DigitalMenuQRModal';
-import { Trash2Icon, UtensilsCrossedIcon, XIcon } from 'lucide-react';
+import { UtensilsCrossedIcon, XIcon } from 'lucide-react';
 import Loader, { SkeletonCards } from '../../components/shared/Loader';
 
 export const VegBadge = ({ isVeg, size = 16 }) => {
@@ -189,17 +189,6 @@ export default function Menu() {
       toast.error(err.response?.data?.message || 'Error saving menu item');
     } finally {
       setSubmitting(false);
-    }
-  };
-
-  const handleDelete = async (id) => {
-    if (!window.confirm('Delete this item from menu?')) return;
-    try {
-      await axios.delete(`/api/menu/${id}`);
-      toast.success('Item deleted');
-      loadMenu();
-    } catch (err) {
-      toast.error('Failed to delete item');
     }
   };
 
@@ -401,12 +390,7 @@ export default function Menu() {
                   >
                     Edit
                   </button>
-                  <button
-                    onClick={() => handleDelete(item._id)}
-                    style={{ background: '#FEE2E2', color: '#B91C1C', border: 'none', borderRadius: 6, padding: '5px 10px', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer' }}
-                  >
-                    <Trash2Icon size={18} />
-                  </button>
+                  {/* No Delete here: a dish that is not served any more is set "Out of Stock" instead */}
                 </div>
               </div>
             </div>

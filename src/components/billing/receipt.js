@@ -1,4 +1,5 @@
 import { tableLabel } from '@/lib/tables';
+import { getBillCopies } from './bill-copies';
 // Bill maths and receipt printing shared by the admin and waiter billing screens.
 
 
@@ -56,7 +57,9 @@ const totalQty = (bill) => (bill.items || []).reduce((sum, i) => sum + (Number(i
 // Writes the bill into `win` (a window opened by the click handler, so pop-up blockers allow it)
 // or opens one. GST is split into equal CGST + SGST; at 0% GST no tax lines are printed.
 // The GSTIN from Settings is printed whenever one is saved.
-export function printReceipt(bill, restaurant = {}, win = null) {
+// `copies` (default: this computer's setting, 2) prints the same bill that many times, each on
+// its own page, so the printer cuts between them.
+export function printReceipt(bill, restaurant = {}, win = null, copies = getBillCopies()) {
   const e = escapeHtml;
   const half = (bill.gstAmount || 0) / 2;
   const halfRate = (bill.gstRate || 0) / 2;
@@ -67,6 +70,7 @@ export function printReceipt(bill, restaurant = {}, win = null) {
     return;
   }
   const [placeLabel, placeValue] = tableLine(bill);
+  const billBody = receiptBody(bill, restaurant, e, hasGst, half, halfRate, placeLabel, placeValue);
 
   printWindow.document.open();
   printWindow.document.write(`<!DOCTYPE html>
@@ -93,10 +97,22 @@ export function printReceipt(bill, restaurant = {}, win = null) {
       .total td { font-weight: 700; font-size: 13px; }
       .net { display: flex; justify-content: space-between; font-size: 17px; font-weight: 700; margin: 6px 0 2px; }
       .foot { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; margin-top: 4px; }
+      .copy + .copy { break-before: page; page-break-before: always; }
       @media print { @page { margin: 0; } }
     </style>
   </head>
   <body>
+    ${Array.from({ length: Math.min(3, Math.max(1, Number(copies) || 1)) }, () => `<div class="copy">${billBody}</div>`).join('')}
+  </body>
+</html>`);
+  printWindow.document.close();
+  printWindow.focus();
+  setTimeout(() => { printWindow.print(); printWindow.close(); }, 350);
+}
+
+// One copy of the printed bill (the inside of <body>)
+function receiptBody(bill, restaurant, e, hasGst, half, halfRate, placeLabel, placeValue) {
+  return `
     <div class="center">
       <div class="name">${e(restaurant.name || 'Restaurant')}</div>
       ${restaurant.address ? `<div class="info">${e(restaurant.address)}</div>` : ''}
@@ -126,12 +142,7 @@ export function printReceipt(bill, restaurant = {}, win = null) {
     <div class="dash"></div>
     <div class="net"><span>Net Payable</span><span>${money(bill.totalAmount)}</span></div>
     <div class="double"></div>
-    <div class="foot"><span>E. &amp; O. E.</span><span>${e(restaurant.receiptFooter || 'Thanks... Visit Again...')}</span></div>
-  </body>
-</html>`);
-  printWindow.document.close();
-  printWindow.focus();
-  setTimeout(() => { printWindow.print(); printWindow.close(); }, 350);
+    <div class="foot"><span>E. &amp; O. E.</span><span>${e(restaurant.receiptFooter || 'Thanks... Visit Again...')}</span></div>`;
 }
 
 // Plain-text copy of the bill for the "Download" button in bill history (same layout).
