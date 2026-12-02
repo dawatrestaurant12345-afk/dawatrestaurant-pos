@@ -13,7 +13,7 @@ import TableSectionSelect, { useTableSection } from '../../components/shared/Tab
 export default function Dashboard() {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const isManager = user?.role === 'manager'; // the yearly revenue chart is part of Reports (admin only)
+  void user; // the yearly revenue chart is part of Reports (admin and manager)
   const [stats, setStats] = useState(null);
   const [tables, setTables] = useState([]);
   const [section, setSection] = useTableSection();
@@ -28,7 +28,7 @@ export default function Dashboard() {
           axios.get('/api/reports/dashboard'),
           axios.get('/api/tables'),
           axios.get('/api/orders?active=true'),
-          isManager ? Promise.resolve({ data: { monthlyData: [] } }) : axios.get(`/api/reports/monthly?year=${new Date().getFullYear()}`)
+          axios.get(`/api/reports/monthly?year=${new Date().getFullYear()}`)
         ]);
         setStats(statsRes.data);
         setTables(tablesRes.data);
@@ -43,7 +43,7 @@ export default function Dashboard() {
     load();
     const interval = setInterval(load, 30000);
     return () => clearInterval(interval);
-  }, [isManager]);
+  }, []);
 
   if (loading) return <div className="loading-center"><div className="spinner"></div></div>;
 
@@ -110,9 +110,9 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <div className="grid-2" style={{ gap: 24, ...(isManager ? { gridTemplateColumns: '1fr' } : {}) }}>
+        <div className="grid-2" style={{ gap: 24 }}>
           {/* Chart */}
-          {!isManager && <div className="card">
+          {<div className="card">
             <h3 style={{ marginBottom: 20, fontSize: '1rem', fontFamily: 'Inter', fontWeight: 700 }}>Monthly Revenue ({new Date().getFullYear()})</h3>
             <ResponsiveContainer width="100%" height={220}>
               <LineChart data={monthly}>

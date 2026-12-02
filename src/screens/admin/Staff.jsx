@@ -156,7 +156,7 @@ export default function Staff() {
                   <select className="form-select" value={form.role} onChange={e => setForm(p => ({ ...p, role: e.target.value }))}>
                     <option value="waiter">Captain (takes orders)</option>
                     <option value="kitchen">Kitchen Staff</option>
-                    <option value="manager">Manager (everything except Reports, Staff, Settings)</option>
+                    <option value="manager">Manager (everything except Staff, Settings)</option>
                     <option value="admin">Admin</option>
                   </select>
                 </div>

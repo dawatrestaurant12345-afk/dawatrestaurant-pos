@@ -55,7 +55,7 @@ export function assertAdmin(ctx: StaffContext) {
   if (ctx.user.role !== 'admin') throw new ApiError(403, 'Admin access required');
 }
 
-// Admin or manager: everything except Reports, Staff and Settings, which stay admin-only.
+// Admin or manager: everything except Staff and Settings, which stay admin-only.
 export const MANAGER_ROLES = ['admin', 'manager'];
 export const isManagerRole = (role: string) => MANAGER_ROLES.includes(role);
 

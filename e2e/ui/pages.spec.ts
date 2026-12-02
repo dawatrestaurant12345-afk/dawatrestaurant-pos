@@ -17,6 +17,7 @@ const PAGES: { role: Role | null; path: string; expect: RegExp }[] = [
   { role: 'admin', path: '/admin/orders', expect: /Orders/ },
   { role: 'admin', path: '/admin/billing', expect: /Billing/ },
   { role: 'admin', path: '/admin/reports', expect: /Reports/ },
+  { role: 'manager', path: '/admin/reports', expect: /Reports/ },
   { role: 'admin', path: '/admin/staff', expect: /Staff/ },
   { role: 'admin', path: '/admin/settings', expect: /Settings/ },
   { role: 'manager', path: '/admin/dashboard', expect: /Dashboard/ },

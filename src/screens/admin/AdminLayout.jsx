@@ -9,7 +9,7 @@ import KotAlert from '../../components/shared/KotAlert';
 // The pages themselves are Next.js routes under src/app/admin/*
 export default function AdminLayout({ children }) {
   const { user } = useAuth();
-  const role = user?.role === 'manager' ? 'manager' : 'admin'; // the manager sees the same screens, minus Reports / Staff / Settings
+  const role = user?.role === 'manager' ? 'manager' : 'admin'; // the manager sees the same screens, minus Staff / Settings
   return (
     <SocketProvider role={role}>
       <div className="app-layout">

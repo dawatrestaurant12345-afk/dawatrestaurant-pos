@@ -1,4 +1,4 @@
-import { requireAdmin } from '@/server/auth';
+import { requireManager } from '@/server/auth';
 import { db, fetchAll } from '@/server/db';
 import { env } from '@/server/env';
 import { json, route } from '@/server/http';
@@ -7,7 +7,7 @@ import { zonedMidnight, zonedToday } from '@/server/time';
 // Bills and revenue per calendar day of a year (restaurant's local dates), for the
 // monthly Excel report. Only days with at least one bill are returned.
 export const GET = route(async (req) => {
-  const ctx = await requireAdmin();
+  const ctx = await requireManager(); // admin and manager
   const tz = env.timeZone;
   const year = parseInt(req.nextUrl.searchParams.get('year') || '', 10) || zonedToday(tz).y;
   const start = zonedMidnight(year, 1, 1, tz);

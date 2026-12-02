@@ -1,4 +1,4 @@
-import { requireAdmin } from '@/server/auth';
+import { requireManager } from '@/server/auth';
 import { db, fetchAll, rpc } from '@/server/db';
 import { BILL_SELECT } from '@/server/data';
 import { env } from '@/server/env';
@@ -8,7 +8,7 @@ import { parseDateParam, zonedDayRange, zonedToday } from '@/server/time';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 export const GET = route(async (req) => {
-  const ctx = await requireAdmin();
+  const ctx = await requireManager(); // admin and manager
   const tz = env.timeZone;
   // "2026-10-27" is a calendar day in the restaurant's timezone
   const day = parseDateParam(req.nextUrl.searchParams.get('date')) || zonedToday(tz);

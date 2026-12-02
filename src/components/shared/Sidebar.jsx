@@ -40,8 +40,8 @@ export default function Sidebar({ role }) {
     { icon: <SettingsIcon {...ico} />, label: 'Settings', path: '/admin/settings' },
   ];
 
-  // The manager has everything the admin has except Reports, Staff and Settings
-  const managerLinks = adminLinks.filter(l => !['/admin/reports', '/admin/staff', '/admin/settings'].includes(l.path));
+  // The manager has everything the admin has except Staff and Settings
+  const managerLinks = adminLinks.filter(l => !['/admin/staff', '/admin/settings'].includes(l.path));
 
   const waiterLinks = [
     { icon: <LayoutGridIcon {...ico} />, label: 'Tables', path: '/waiter/tables' },
