@@ -42,11 +42,13 @@ const sqlError = (err: unknown) => {
  * discount: { type: 'percent' | 'amount', value, reason } from the cashier, null for none.
  * When it is not sent at all, today's discount from Settings (if any) is applied.
  */
-export async function billOrder({ orderId, restaurant, paymentMode, discount, user }: {
+export async function billOrder({ orderId, restaurant, paymentMode, discount, noGst = false, user }: {
   orderId: string;
   restaurant: RestaurantRow;
   paymentMode: unknown;
   discount?: { type?: unknown; value?: unknown; reason?: unknown } | null;
+  // "No GST (family visit)": this bill is made with GST 0 %
+  noGst?: boolean;
   user: StaffRow;
 }) {
   const mode = String(paymentMode || '').toLowerCase();
@@ -62,7 +64,7 @@ export async function billOrder({ orderId, restaurant, paymentMode, discount, us
   if (!order.items.length) throw new ApiError(400, 'This order has no items');
 
   const subtotal = order.totalAmount;
-  const gstRate = restaurant.gst_rate === null || restaurant.gst_rate === undefined ? 5 : Number(restaurant.gst_rate);
+  const gstRate = noGst ? 0 : restaurant.gst_rate === null || restaurant.gst_rate === undefined ? 5 : Number(restaurant.gst_rate);
   const chosen = discount === undefined ? await todaysDiscount(restaurant.id) : normaliseDiscount(discount);
   const totals = computeTotals(subtotal, gstRate, billDiscount(subtotal, chosen));
 

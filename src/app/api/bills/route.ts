@@ -26,7 +26,7 @@ export const GET = route(async (req) => {
 // the food amount before GST.
 export const POST = route(async (req) => {
   const ctx = await requireManager();
-  const { orderId, paymentMode, discount } = await readBody(req);
+  const { orderId, paymentMode, discount, noGst } = await readBody(req);
   if (!orderId) throw new ApiError(400, 'orderId is required');
   if (!isUuid(orderId)) throw new ApiError(404, 'Order not found');
 
@@ -36,6 +36,8 @@ export const POST = route(async (req) => {
     paymentMode,
     // undefined -> today's discount from Settings; null -> no discount
     discount: discount === undefined ? undefined : (discount || null),
+    // "No GST (family visit)" ticked on the Generate Bill screen
+    noGst: noGst === true,
     user: ctx.user,
   });
 

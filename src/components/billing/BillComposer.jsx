@@ -15,7 +15,10 @@ import { BillPaper } from './BillReceipt';
  */
 export default function BillComposer({ order, onBilled }) {
   const { restaurant } = useAuth();
-  const gstRate = restaurant?.gstRate ?? 5;
+  // "No GST (family visit)": this one bill is made with GST 0 %
+  const [noGst, setNoGst] = useState(false);
+  const settingsGst = restaurant?.gstRate ?? 5;
+  const gstRate = noGst ? 0 : settingsGst;
   const [generating, setGenerating] = useState(false);
   const [discType, setDiscType] = useState('none'); // 'none' | 'percent' | 'amount'
   const [discValue, setDiscValue] = useState('');
@@ -53,7 +56,7 @@ export default function BillComposer({ order, onBilled }) {
     const printWindow = window.open('', '_blank', 'width=420,height=750');
     printWindow?.document.write('<p style="font-family:Arial;padding:20px">Preparing bill…</p>');
     try {
-      const res = await axios.post('/api/bills', { orderId: order._id, paymentMode: order.paymentPreference || 'cash', discount });
+      const res = await axios.post('/api/bills', { orderId: order._id, paymentMode: order.paymentPreference || 'cash', discount, noGst });
       const bill = res.data;
       toast.success(`Bill No ${receiptBillNo(bill)} generated`);
       printReceipt(bill, restaurant, printWindow);
@@ -114,6 +117,18 @@ export default function BillComposer({ order, onBilled }) {
           <div className="text-sm text-muted" style={{ marginTop: 6 }}>
             ₹{totals.discountAmount} off the food amount, before GST.
           </div>
+        )}
+        {settingsGst > 0 && (
+          <label style={{
+            display: 'flex', alignItems: 'center', gap: 10, marginTop: 10, padding: '8px 10px', borderRadius: 8, cursor: 'pointer',
+            border: noGst ? '1.5px solid #FF6B35' : '1px solid #E2E8F0', background: noGst ? '#FFF7F2' : 'white',
+          }}>
+            <input type="checkbox" checked={noGst} onChange={e => setNoGst(e.target.checked)} style={{ width: 18, height: 18 }} />
+            <span style={{ flex: 1 }}>
+              <span style={{ display: 'block', fontWeight: 700, fontSize: 13 }}>No GST (family visit)</span>
+              <span className="text-sm text-muted">This bill is made without GST ({settingsGst}% not added).</span>
+            </span>
+          </label>
         )}
       </div>
 

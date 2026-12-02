@@ -146,6 +146,10 @@ export default function Billing() {
                   <tr key={b._id}>
                     <td>
                       <strong>{receiptBillNo(b)}</strong>
+                      {Number(b.gstRate) === 0 && (restaurant?.gstRate ?? 5) > 0 && (
+                        <span className="badge" title="Billed without GST (family visit)"
+                          style={{ marginLeft: 6, background: '#EBF8FF', color: '#2B6CB0', border: '1px solid #90CDF4', fontSize: 10 }}>No GST</span>
+                      )}
                       {b.editCount > 0 && (
                         <span className="badge" title={`Edited by ${b.editedByName || 'staff'} · was ₹${b.originalTotal ?? ''}`}
                           style={{ marginLeft: 6, background: '#FFFBEB', color: '#92400E', border: '1px solid #F6AD55', fontSize: 10 }}>Edited</span>
