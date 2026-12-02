@@ -10,5 +10,7 @@ export function menuFields(body: Record<string, any>) {
   if (body.available !== undefined) out.available = Boolean(body.available);
   if (body.isVeg !== undefined) out.is_veg = Boolean(body.isVeg);
   if (body.image !== undefined) out.image = String(body.image ?? '');
+  // Optional item code (e.g. "035", ".01"): text as typed, no spaces, at most 10 characters
+  if (body.code !== undefined) out.code = String(body.code ?? '').replace(/\s+/g, '').slice(0, 10);
   return out;
 }

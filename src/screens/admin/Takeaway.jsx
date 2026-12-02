@@ -6,6 +6,7 @@ import toast from 'react-hot-toast';
 import { useNavigate } from '@/lib/router';
 import { useAuth } from '../../context/AuthContext';
 import { useMenuCategories } from '../../components/shared/useMenuCategories';
+import { matchesDishSearch, sortByCodeMatch } from '@/lib/menu-search';
 import { CircleCheckIcon, PackageIcon, UtensilsCrossedIcon, XIcon } from 'lucide-react';
 
 export default function Takeaway() {
@@ -49,13 +50,13 @@ export default function Takeaway() {
     }
   };
 
-  const filteredItems = menuItems.filter(item => {
+  const filteredItems = sortByCodeMatch(menuItems.filter(item => {
     const matchesCategory = activeCategory === 'All' || item.category === activeCategory;
-    const matchesSearch = item.name.toLowerCase().includes(search.toLowerCase());
+    const matchesSearch = matchesDishSearch(item, search); // dish name or item code
     const isVeg = item.isVeg !== false;
     const matchesDiet = dietFilter === 'ALL' || (dietFilter === 'VEG' && isVeg) || (dietFilter === 'NON_VEG' && !isVeg);
     return matchesCategory && matchesSearch && matchesDiet;
-  }).sort(sortByMenu);
+  }).sort(sortByMenu), search);
 
   const addToCart = (item) => {
     setCart(prev => {
@@ -235,7 +236,7 @@ export default function Takeaway() {
                 <div style={{ flex: 1, minWidth: 200, position: 'relative' }}>
                   <input
                     type="text"
-                    placeholder="Search parcel menu items..."
+                    placeholder="Search dish or code (e.g. 035)..."
                     value={search}
                     onChange={e => setSearch(e.target.value)}
                     style={{ width: '100%', padding: '9px 12px', borderRadius: 6, border: '1.5px solid #E2E8F0', fontSize: 14 }}
@@ -344,6 +345,7 @@ export default function Takeaway() {
 
                         <div style={{ fontWeight: 700, fontSize: 14, color: '#2D3748', marginBottom: 4 }}>
                           {item.name}
+                          {item.code && <span style={{ marginLeft: 6, fontSize: 10, fontWeight: 800, color: '#475569', background: '#F1F5F9', borderRadius: 4, padding: '1px 5px', verticalAlign: 'middle' }}>#{item.code}</span>}
                         </div>
                         {item.description && (
                           <div style={{ fontSize: 11, color: '#718096', marginBottom: 8, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>

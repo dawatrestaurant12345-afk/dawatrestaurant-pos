@@ -89,6 +89,8 @@ export function menuItemDoc(m: Row) {
     _id: m.id,
     restaurantId: m.restaurant_id,
     name: m.name,
+    // Item code for quick search on the order / parcel screens ('' = none)
+    code: m.code || '',
     category: m.category,
     price: num(m.price),
     description: m.description,

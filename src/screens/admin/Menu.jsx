@@ -38,6 +38,7 @@ export const VegBadge = ({ isVeg, size = 16 }) => {
 
 const emptyForm = {
   name: '',
+  code: '',
   category: '',
   customCategory: '',
   price: '',
@@ -103,6 +104,7 @@ export default function Menu() {
   const openEdit = (item) => {
     setForm({
       name: item.name,
+      code: item.code || '',
       category: item.category,
       customCategory: '',
       price: item.price,
@@ -163,6 +165,7 @@ export default function Menu() {
     try {
       const payload = {
         name: form.name.trim(),
+        code: (form.code || '').replace(/\s+/g, ''),
         category: finalCategory,
         price: parseFloat(form.price),
         description: form.description.trim(),
@@ -213,6 +216,7 @@ export default function Menu() {
   const filtered = items.filter(i => {
     const matchesCat = activeCategory === 'All' || i.category === activeCategory;
     const matchesSearch = i.name.toLowerCase().includes(search.toLowerCase()) ||
+      (search.trim() && (i.code || '').toLowerCase().startsWith(search.trim().toLowerCase())) ||
       (i.description && i.description.toLowerCase().includes(search.toLowerCase()));
     const isVeg = i.isVeg !== false;
     const matchesDiet = dietFilter === 'ALL' || (dietFilter === 'VEG' && isVeg) || (dietFilter === 'NON_VEG' && !isVeg);
@@ -359,6 +363,11 @@ export default function Menu() {
                   <h4 style={{ margin: 0, fontSize: '1rem', fontWeight: 800, color: '#1E293B' }}>
                     {item.name}
                   </h4>
+                  {item.code && (
+                    <span title="Item code" style={{ marginLeft: 'auto', fontSize: 11, fontWeight: 800, color: '#475569', background: '#F1F5F9', border: '1px solid #E2E8F0', borderRadius: 4, padding: '1px 6px', whiteSpace: 'nowrap' }}>
+                      #{item.code}
+                    </span>
+                  )}
                 </div>
 
                 {item.description && (
@@ -523,6 +532,19 @@ export default function Menu() {
                     value={form.name}
                     onChange={e => setForm(p => ({ ...p, name: e.target.value }))}
                   />
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label" htmlFor="menu-code">Item Code <span className="text-muted">(optional)</span></label>
+                  <input
+                    id="menu-code"
+                    className="form-input"
+                    placeholder="e.g. 035"
+                    maxLength={10}
+                    value={form.code}
+                    onChange={e => setForm(p => ({ ...p, code: e.target.value.replace(/\s+/g, '') }))}
+                  />
+                  <p className="text-sm text-muted" style={{ margin: '4px 0 0' }}>Captains can type this code to find the dish quickly.</p>
                 </div>
 
                 {/* Food Type: Veg / Non-Veg */}

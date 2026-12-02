@@ -20,7 +20,8 @@ export const GET = route(async (req) => {
     if (sp.get('isVeg') !== null) q = q.eq('is_veg', sp.get('isVeg') === 'true');
     return q.order('category').order('name').range(from, to);
   });
-  return json(rows.map(menuItemDoc));
+  // Item codes are for staff (quick search); the guest menu doesn't show them
+  return json(rows.map(menuItemDoc).map(m => (staff ? m : { ...m, code: '' })));
 });
 
 export const POST = route(async (req) => {

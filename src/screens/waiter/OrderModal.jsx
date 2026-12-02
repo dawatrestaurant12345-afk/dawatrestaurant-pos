@@ -9,6 +9,7 @@ import { useMenuCategories } from '../../components/shared/useMenuCategories';
 import CancelDishModal from '../../components/shared/CancelDishModal';
 import { ShoppingCartIcon, XIcon } from 'lucide-react';
 import { tableLabel } from '@/lib/tables';
+import { matchesDishSearch, sortByCodeMatch } from '@/lib/menu-search';
 import Loader, { SkeletonCards } from '../../components/shared/Loader';
 
 // An order can list a dish in several batches; the cart shows it as one line with the total quantity
@@ -63,13 +64,13 @@ export default function OrderModal({ table, onClose, onSuccess }) {
     }
   }, [table]);
 
-  const filtered = menuItems.filter(i => {
+  const filtered = sortByCodeMatch(menuItems.filter(i => {
     const matchesCat = activeCategory === 'All' || i.category === activeCategory;
-    const matchesSearch = i.name.toLowerCase().includes(search.toLowerCase());
+    const matchesSearch = matchesDishSearch(i, search); // dish name or item code
     const isVeg = i.isVeg !== false;
     const matchesDiet = dietFilter === 'ALL' || (dietFilter === 'VEG' && isVeg) || (dietFilter === 'NON_VEG' && !isVeg);
     return matchesCat && matchesSearch && matchesDiet;
-  }).sort(sortByMenu);
+  }).sort(sortByMenu), search);
 
   const addToCart = (item) => {
     setCart(prev => {
@@ -189,7 +190,7 @@ export default function OrderModal({ table, onClose, onSuccess }) {
               <button className="btn btn-ghost btn-sm" onClick={onClose}>Close</button>
             </div>
             <div style={{ marginTop: 12 }}>
-              <input className="form-input" placeholder="Search menu..." value={search}
+              <input className="form-input" placeholder="Search dish or code (e.g. 035)..." value={search}
                 onChange={e => setSearch(e.target.value)} style={{ marginBottom: 10 }} />
               
               {/* Diet filter pills */}
@@ -260,6 +261,7 @@ export default function OrderModal({ table, onClose, onSuccess }) {
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
                       <VegBadge isVeg={item.isVeg !== false} size={13} />
                       <div style={{ fontWeight: 700, fontSize: 13 }}>{item.name}</div>
+                      {item.code && <span style={{ marginLeft: 'auto', fontSize: 10, fontWeight: 800, color: '#475569', background: '#F1F5F9', borderRadius: 4, padding: '1px 5px' }}>#{item.code}</span>}
                     </div>
                     <div style={{ fontSize: 11, color: '#718096', marginBottom: 10 }}>{item.description}</div>
                     {inCart ? (
