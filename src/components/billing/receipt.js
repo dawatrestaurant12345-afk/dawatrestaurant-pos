@@ -57,8 +57,8 @@ const totalQty = (bill) => (bill.items || []).reduce((sum, i) => sum + (Number(i
 // Writes the bill into `win` (a window opened by the click handler, so pop-up blockers allow it)
 // or opens one. GST is split into equal CGST + SGST; at 0% GST no tax lines are printed.
 // The GSTIN from Settings is printed whenever one is saved.
-// `copies` (default: this computer's setting, 2) prints the same bill that many times, each on
-// its own page, so the printer cuts between them.
+// `copies` (default: this computer's setting, 2) prints the same bill that many times, each as a
+// separate print job, so they come out as separate bills.
 export function printReceipt(bill, restaurant = {}, win = null, copies = getBillCopies()) {
   const e = escapeHtml;
   const half = (bill.gstAmount || 0) / 2;
@@ -97,17 +97,23 @@ export function printReceipt(bill, restaurant = {}, win = null, copies = getBill
       .total td { font-weight: 700; font-size: 13px; }
       .net { display: flex; justify-content: space-between; font-size: 17px; font-weight: 700; margin: 6px 0 2px; }
       .foot { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; margin-top: 4px; }
-      .copy + .copy { break-before: page; page-break-before: always; }
       @media print { @page { margin: 0; } }
     </style>
   </head>
   <body>
-    ${Array.from({ length: Math.min(3, Math.max(1, Number(copies) || 1)) }, () => `<div class="copy">${billBody}</div>`).join('')}
+    <div class="copy">${billBody}</div>
   </body>
 </html>`);
   printWindow.document.close();
   printWindow.focus();
-  setTimeout(() => { printWindow.print(); printWindow.close(); }, 350);
+  // Each copy is its OWN print job, so a thermal printer cuts after every bill (one long slip
+  // with both copies joined is not what the counter wants). print() waits until the job is sent,
+  // so the copies come out one after the other.
+  const n = Math.min(3, Math.max(1, Number(copies) || 1));
+  setTimeout(() => {
+    for (let i = 0; i < n; i++) printWindow.print();
+    printWindow.close();
+  }, 350);
 }
 
 // One copy of the printed bill (the inside of <body>)
