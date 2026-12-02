@@ -8,7 +8,8 @@ import { useSocket } from '../../context/SocketContext';
 import BillComposer from '../../components/billing/BillComposer';
 import BillReceipt from '../../components/billing/BillReceipt';
 import BillableOrderList from '../../components/billing/BillableOrderList';
-import { printReceipt, receiptText, receiptBillNo } from '../../components/billing/receipt';
+import EditBillModal from '../../components/billing/EditBillModal';
+import { printReceipt, receiptBillNo } from '../../components/billing/receipt';
 import { ReceiptIcon } from 'lucide-react';
 import { tableLabel } from '@/lib/tables';
 
@@ -28,6 +29,7 @@ export default function Billing() {
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [lastBill, setLastBill] = useState(null);
   const [tab, setTab] = useState('generate');
+  const [editBill, setEditBill] = useState(null); // Bill History → Edit & Print
 
   const loadOrders = useCallback(async () => {
     try {
@@ -60,9 +62,11 @@ export default function Billing() {
     const onBill = () => { loadOrders(); loadBills(); };
     orderEvents.forEach(ev => socket.on(ev, loadOrders));
     socket.on('bill-created', onBill);
+    socket.on('bill-updated', loadBills);
     return () => {
       orderEvents.forEach(ev => socket.off(ev, loadOrders));
       socket.off('bill-created', onBill);
+      socket.off('bill-updated', loadBills);
     };
   }, [socket, loadOrders, loadBills]);
 
@@ -71,17 +75,6 @@ export default function Billing() {
     setSelectedOrder(null);
     loadOrders();
     loadBills();
-  };
-
-  const downloadBill = (b) => {
-    const blob = new Blob([receiptText(b, restaurant)], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `Bill_${receiptBillNo(b)}_${String(b.createdAt).slice(0, 10)}_${b.orderType === 'takeaway' ? 'Takeaway' : `T${tableLabel(b.tableNumber)}`}.txt`;
-    a.click();
-    URL.revokeObjectURL(url);
-    toast.success(`Bill No ${receiptBillNo(b)} downloaded`);
   };
 
   // Hide the GST column when GST is 0% and none of the listed bills carry GST
@@ -153,6 +146,10 @@ export default function Billing() {
                   <tr key={b._id}>
                     <td>
                       <strong>{receiptBillNo(b)}</strong>
+                      {b.editCount > 0 && (
+                        <span className="badge" title={`Edited by ${b.editedByName || 'staff'} · was ₹${b.originalTotal ?? ''}`}
+                          style={{ marginLeft: 6, background: '#FFFBEB', color: '#92400E', border: '1px solid #F6AD55', fontSize: 10 }}>Edited</span>
+                      )}
                       {b.dailyBillNumber != null && <div style={{ fontSize: 11, color: '#718096' }}>#{b.billNumber}</div>}
                     </td>
                     <td>#{b.orderNumber}</td>
@@ -192,7 +189,8 @@ export default function Billing() {
                     <td>
                       <div className="flex-gap" style={{ gap: 6 }}>
                         <button onClick={() => printReceipt(b, restaurant)} title="Print Bill" style={actionBtn}>Print</button>
-                        <button onClick={() => downloadBill(b)} title="Download Bill" style={actionBtn}>Download</button>
+                        <button onClick={() => setEditBill(b)} title="Change the dishes of this bill and print it again"
+                          style={{ ...actionBtn, borderColor: '#F6AD55', color: '#C05621' }}>Edit &amp; Print</button>
                       </div>
                     </td>
                   </tr>
@@ -202,6 +200,11 @@ export default function Billing() {
           </div>
         )}
       </div>
+
+      {editBill && (
+        <EditBillModal bill={editBill} restaurant={restaurant} onClose={() => setEditBill(null)}
+          onSaved={(updated) => { setEditBill(null); setBills(prev => prev.map(x => (x._id === updated._id ? updated : x))); }} />
+      )}
     </div>
   );
 }

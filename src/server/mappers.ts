@@ -201,6 +201,11 @@ export function billDoc(b: Row) {
     stampAwarded: b.stamp_awarded,
     createdAt: b.created_at,
     updatedAt: b.updated_at,
+    // Bill History → Edit & Print: who changed the dishes after billing, and the first total
+    editedAt: b.edited_at ?? null,
+    editedByName: b.edited_by_name || '',
+    editCount: Number(b.edit_count) || 0,
+    originalTotal: b.original_total === null || b.original_total === undefined ? null : Number(b.original_total),
   };
 }
 
