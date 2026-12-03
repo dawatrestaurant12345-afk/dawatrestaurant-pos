@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import axios from 'axios';
 import { createRealtimeSocket } from '@/lib/realtime-client';
 import { HOUSE_RULES } from '@/lib/house-rules';
+import GuestHero from './GuestHero';
 
 // Indian rupees, Indian digit grouping: ₹174, ₹1,499, ₹14,399
 const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2, minimumFractionDigits: 0 });
@@ -133,17 +134,6 @@ export default function DigitalMenu({ viewOnly = true }) {
     return list;
   }, [categories, menuItems]);
 
-  // Welcome page → "Today's Special" (/menu?special): open on that category. Without one
-  // (or with no dish in it) the full menu stays open.
-  const openedSpecial = useRef(false);
-  useEffect(() => {
-    if (openedSpecial.current || !categoryList.length) return;
-    openedSpecial.current = true;
-    if (!new URLSearchParams(window.location.search).has('special')) return;
-    const special = categoryList.find(c => /^today.?s special/.test(c.id));
-    if (special) setSelectedCategory(special.id);
-  }, [categoryList]);
-
   // Group items by category
   const groupedItems = useMemo(() => {
     const groups = {};
@@ -191,17 +181,7 @@ export default function DigitalMenu({ viewOnly = true }) {
     <div className="digital-menu-root">
       <div className="digital-menu-container">
         {/* ─── HEADER ─── */}
-        <header className="dm-header">
-          <a href="/welcome" style={{ display: 'inline-block', alignSelf: 'flex-start', fontSize: 14, fontWeight: 600, color: 'inherit', textDecoration: 'none', marginBottom: 10 }}>‹ Back</a>
-          <img
-            src="/brand/dawat-hero.webp"
-            alt="Dawat Restaurant"
-            width="941"
-            height="472"
-            style={{ display: 'block', width: '100%', height: 'auto', borderRadius: 16 }}
-          />
-          <h1 className="dm-cafe-name">Our Menu</h1>
-        </header>
+        <GuestHero title="Our Menu" line="Good food, made with love" />
 
         {/* ─── CATEGORY PILL NAVIGATION ─── */}
         {categoryList.length > 0 && (

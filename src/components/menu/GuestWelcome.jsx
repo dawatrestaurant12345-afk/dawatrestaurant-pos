@@ -132,10 +132,10 @@ export default function GuestWelcome({ name, links }) {
 
         <ul className="gw-links">
           <Row icon={<MenuIcon />} label="View Menu" href="/menu" />
-          <Row icon={<StarIcon />} label="Today's Special" href="/menu?special" />
+          <Row icon={<StarIcon />} label="Today's Special" href="/special" />
           <Row icon={<InstagramIcon />} label="Instagram"
             href={links.instagramUrl || undefined} external onClick={missing('Instagram')} />
-          <Row icon={<GoogleIcon />} label="Leave us a Google Review"
+          <Row icon={<GoogleIcon />} label="Google Review"
             href={links.googleReviewUrl || undefined} external onClick={missing('Google Review')} />
           <Row icon={<WhatsAppIcon />} label="WhatsApp" href={wa || undefined} external onClick={missing('WhatsApp')} />
           <Row icon={<WifiIcon />} label="Connect to Wi-Fi" onClick={() => setSheet('wifi')} />
