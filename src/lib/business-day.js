@@ -1,7 +1,7 @@
 // Business day: the restaurant is open past midnight (till ~6 AM), so a "day" for bill numbers,
-// bill dates, reports and discount days runs from DAY_START_HOUR to DAY_START_HOUR next morning.
+// reports and discount days runs from DAY_START_HOUR to DAY_START_HOUR next morning.
 // Example with 6: everything from 1 Dec 6:00 AM to 2 Dec 5:59 AM belongs to 1 Dec.
-// Shared by the server (src/server/time.ts) and the receipt (src/components/billing/receipt.js).
+// The date printed on a bill is the real date, not this one.
 
 export const DEFAULT_DAY_START_HOUR = 6;
 

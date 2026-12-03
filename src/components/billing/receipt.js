@@ -1,6 +1,5 @@
 import { tableLabel } from '@/lib/tables';
 import { getBillCopies } from './bill-copies';
-import { businessInstant, DEFAULT_DAY_START_HOUR } from '@/lib/business-day';
 // Bill maths and receipt printing shared by the admin and waiter billing screens.
 
 
@@ -26,9 +25,9 @@ const formatDate = (d) => {
   return `${get('day')}-${get('month')}-${get('year')}`;
 };
 const formatTime = (d) => new Date(d).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
-// The date printed is the BUSINESS date (open past midnight: 2 Dec 01:30 prints 01-Dec-2026 with
-// the real time 01:30 am), matching the day's Bill No and the reports.
-export const receiptDate = (d, restaurant = {}) => formatDate(businessInstant(d, restaurant.dayStartHour ?? DEFAULT_DAY_START_HOUR));
+// The customer's bill prints the REAL date (4 Dec 12:15 AM prints 04-Dec). Only the reports and the
+// Bill No follow the business day (6 AM to 6 AM).
+export const receiptDate = (d) => formatDate(d);
 
 // Day-wise bill number (restarts at 1 every day); older bills fall back to the running number.
 export const receiptBillNo = (bill) => bill.dailyBillNumber ?? bill.billNumber;
@@ -130,7 +129,7 @@ function receiptBody(bill, restaurant, e, hasGst, half, halfRate, placeLabel, pl
       ${restaurant.gstNumber ? `<div class="info">GSTNo.: ${e(restaurant.gstNumber)}</div>` : ''}
     </div>
     <div class="dash"></div>
-    <div class="meta"><span>Bill No : ${e(receiptBillNo(bill))}</span><span>Date : ${e(receiptDate(bill.createdAt, restaurant))}</span></div>
+    <div class="meta"><span>Bill No : ${e(receiptBillNo(bill))}</span><span>Date : ${e(receiptDate(bill.createdAt))}</span></div>
     <div class="meta"><span>${e(placeLabel)} : ${e(placeValue)}</span><span>Time : ${e(formatTime(bill.createdAt))}</span></div>
     <div class="double"></div>
     <table>
@@ -173,7 +172,7 @@ export function receiptText(bill, restaurant = {}) {
     ...(restaurant.phone ? [center(`Phone : ${restaurant.phone}`)] : []),
     ...(restaurant.gstNumber ? [center(`GSTNo.: ${restaurant.gstNumber}`)] : []),
     dash,
-    pair(`Bill No : ${receiptBillNo(bill)}`, `Date : ${receiptDate(bill.createdAt, restaurant)}`),
+    pair(`Bill No : ${receiptBillNo(bill)}`, `Date : ${receiptDate(bill.createdAt)}`),
     pair(`${placeLabel} : ${placeValue}`, `Time : ${formatTime(bill.createdAt)}`),
     line,
     col('DESCRIPTION', 'QTY', 'RATE', 'AMOUNT'),

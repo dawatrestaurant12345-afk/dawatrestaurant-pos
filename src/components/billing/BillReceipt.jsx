@@ -34,7 +34,7 @@ export function BillPaper({ bill, children }) {
       <div style={dashed} />
       <div className="bill-row" style={mono}>
         <span>Bill No : <strong>{receiptBillNo(bill) ?? '—'}</strong></span>
-        <span>Date : {receiptDate(bill.createdAt, restaurant || {})}</span>
+        <span>Date : {receiptDate(bill.createdAt)}</span>
       </div>
       <div className="bill-row" style={mono}>
         <span>{isTakeaway ? `Parcel : ${bill.takeawayToken || `#${bill.orderNumber}`}` : `Table No : ${[bill.tableNumber, ...(bill.joinedTables || [])].map(tableLabel).join(' + ')}`}</span>

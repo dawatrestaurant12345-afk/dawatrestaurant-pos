@@ -20,6 +20,6 @@ export const env = {
   // Day boundaries for reports and bill filters follow the restaurant's local time.
   get timeZone() { return process.env.RESTAURANT_TIMEZONE || 'Asia/Kolkata'; },
   // Hour the business day starts (0–11). Default 6: the night until 5:59 AM still counts as the
-  // previous day for bill numbers, bill dates, reports and discount days.
+  // previous day for bill numbers, reports and discount days.
   get dayStartHour() { return cleanDayStartHour(process.env.RESTAURANT_DAY_START_HOUR ?? DEFAULT_DAY_START_HOUR); },
 };

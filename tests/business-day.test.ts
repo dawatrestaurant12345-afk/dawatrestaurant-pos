@@ -45,9 +45,9 @@ describe('business day (restaurant open till 6 AM)', () => {
 });
 
 describe('printed bill date', () => {
-  it('a bill at 2 Dec 01:30 prints 01-Dec-2026', () => {
+  it('is the real date, also after midnight', () => {
     process.env.TZ = TZ;
-    expect(receiptDate(ist('2026-12-02T01:30:00'), { dayStartHour: 6 })).toBe('01-Dec-2026');
-    expect(receiptDate(ist('2026-12-02T07:00:00'), { dayStartHour: 6 })).toBe('02-Dec-2026');
+    expect(receiptDate(ist('2026-12-04T00:15:00'))).toBe('04-Dec-2026');
+    expect(receiptDate(ist('2026-12-03T23:50:00'))).toBe('03-Dec-2026');
   });
 });

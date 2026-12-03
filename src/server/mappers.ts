@@ -20,7 +20,7 @@ export function restaurantInfo(r: Row) {
     gstRate: r.gst_rate === null || r.gst_rate === undefined ? 5 : Number(r.gst_rate),
     fssaiNumber: r.fssai_number,
     receiptFooter: r.receipt_footer,
-    // Business day start hour (e.g. 6 = 6 AM): bill dates and "today" on screens follow it
+    // Business day start hour (e.g. 6 = 6 AM): "today" on screens follow it
     dayStartHour: cleanDayStartHour(process.env.RESTAURANT_DAY_START_HOUR ?? DEFAULT_DAY_START_HOUR),
     ...guestLinks(r),
   };
