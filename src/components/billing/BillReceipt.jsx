@@ -2,14 +2,9 @@
 
 import React from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { discountLabel, groupBillItems, printReceipt, receiptBillNo } from './receipt';
+import { discountLabel, groupBillItems, printReceipt, receiptBillNo, receiptDate } from './receipt';
 import { tableLabel } from '@/lib/tables';
 
-const fmtDate = (d) => {
-  const parts = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).formatToParts(new Date(d));
-  const get = (t) => parts.find(p => p.type === t)?.value || '';
-  return `${get('day')}-${get('month')}-${get('year')}`;
-};
 const money = (n) => (Math.round((Number(n) || 0) * 100) / 100).toFixed(2);
 
 const mono = { fontSize: 13 };
@@ -39,7 +34,7 @@ export function BillPaper({ bill, children }) {
       <div style={dashed} />
       <div className="bill-row" style={mono}>
         <span>Bill No : <strong>{receiptBillNo(bill) ?? '—'}</strong></span>
-        <span>Date : {fmtDate(bill.createdAt)}</span>
+        <span>Date : {receiptDate(bill.createdAt, restaurant || {})}</span>
       </div>
       <div className="bill-row" style={mono}>
         <span>{isTakeaway ? `Parcel : ${bill.takeawayToken || `#${bill.orderNumber}`}` : `Table No : ${[bill.tableNumber, ...(bill.joinedTables || [])].map(tableLabel).join(' + ')}`}</span>

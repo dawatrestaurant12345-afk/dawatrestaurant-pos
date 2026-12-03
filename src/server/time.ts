@@ -34,6 +34,26 @@ export function zonedDayRange(y: number, m: number, d: number, timeZone: string)
   return { start, end };
 }
 
+// ─── Business day (the day runs from env.dayStartHour, e.g. 6 AM to 6 AM) ───────────────────
+const HOUR = 3600_000;
+
+// Today's business date: at 2 Dec 01:30 with a 6 AM start this is still 1 Dec.
+export function businessToday(timeZone: string, dayStartHour: number, now = new Date()) {
+  return zonedToday(timeZone, new Date(now.getTime() - dayStartHour * HOUR));
+}
+
+// [start, end) of a business day: y-m-d at dayStartHour until the next day at dayStartHour.
+export function businessDayRange(y: number, m: number, d: number, timeZone: string, dayStartHour: number) {
+  const { start, end } = zonedDayRange(y, m, d, timeZone);
+  return { start: new Date(start.getTime() + dayStartHour * HOUR), end: new Date(end.getTime() + dayStartHour * HOUR) };
+}
+
+// "YYYY-MM-DD" business date of a moment.
+export function businessDateKey(instant: Date | string, timeZone: string, dayStartHour: number) {
+  const { y, m, d } = zonedToday(timeZone, new Date(new Date(instant).getTime() - dayStartHour * HOUR));
+  return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
+
 // Parses "2026-10-27" into its parts; null when it isn't a real date.
 export function parseDateParam(value: string | null) {
   const [y, m, d] = String(value || '').split('-').map(Number);

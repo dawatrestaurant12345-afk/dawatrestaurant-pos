@@ -8,12 +8,12 @@ import { useNavigate } from '@/lib/router';
 import { useAuth } from '../../context/AuthContext';
 import { CircleCheckIcon, CircleDotIcon, ClipboardListIcon, HourglassIcon, IndianRupeeIcon } from 'lucide-react';
 import { TABLE_SECTIONS, tableLabel } from '@/lib/tables';
+import { businessInstant } from '@/lib/business-day';
 import TableSectionSelect, { useTableSection } from '../../components/shared/TableSectionSelect';
 
 export default function Dashboard() {
   const navigate = useNavigate();
-  const { user } = useAuth();
-  void user; // the yearly revenue chart is part of Reports (admin and manager)
+  const { restaurant } = useAuth();
   const [stats, setStats] = useState(null);
   const [tables, setTables] = useState([]);
   const [section, setSection] = useTableSection();
@@ -28,7 +28,7 @@ export default function Dashboard() {
           axios.get('/api/reports/dashboard'),
           axios.get('/api/tables'),
           axios.get('/api/orders?active=true'),
-          axios.get(`/api/reports/monthly?year=${new Date().getFullYear()}`)
+          axios.get(`/api/reports/monthly?year=${businessInstant(new Date(), restaurant?.dayStartHour).getFullYear()}`)
         ]);
         setStats(statsRes.data);
         setTables(tablesRes.data);
@@ -60,7 +60,7 @@ export default function Dashboard() {
       <div className="page-header">
         <div>
           <h1>Dashboard</h1>
-          <span className="text-sm text-muted">{new Date().toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</span>
+          <span className="text-sm text-muted">{businessInstant(new Date(), restaurant?.dayStartHour).toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</span>
         </div>
         <button
           className="btn btn-primary btn-sm"
@@ -113,7 +113,7 @@ export default function Dashboard() {
         <div className="grid-2" style={{ gap: 24 }}>
           {/* Chart */}
           {<div className="card">
-            <h3 style={{ marginBottom: 20, fontSize: '1rem', fontFamily: 'Inter', fontWeight: 700 }}>Monthly Revenue ({new Date().getFullYear()})</h3>
+            <h3 style={{ marginBottom: 20, fontSize: '1rem', fontFamily: 'Inter', fontWeight: 700 }}>Monthly Revenue ({businessInstant(new Date(), restaurant?.dayStartHour).getFullYear()})</h3>
             <ResponsiveContainer width="100%" height={220}>
               <LineChart data={monthly}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />

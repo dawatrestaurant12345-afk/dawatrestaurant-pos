@@ -5,7 +5,7 @@ import { BILL_SELECT } from '@/server/data';
 import { env } from '@/server/env';
 import { ApiError, isUuid, json, readBody, route } from '@/server/http';
 import { billDoc } from '@/server/mappers';
-import { parseDateParam, zonedDayRange } from '@/server/time';
+import { businessDayRange, parseDateParam } from '@/server/time';
 
 export const GET = route(async (req) => {
   const ctx = await requireManager();
@@ -14,7 +14,7 @@ export const GET = route(async (req) => {
   if (date) {
     const d = parseDateParam(date);
     if (!d) throw new ApiError(400, 'Invalid date');
-    const { start, end } = zonedDayRange(d.y, d.m, d.d, env.timeZone);
+    const { start, end } = businessDayRange(d.y, d.m, d.d, env.timeZone, env.dayStartHour);
     q = q.gte('created_at', start.toISOString()).lt('created_at', end.toISOString());
   }
   const rows = must(await q.order('created_at', { ascending: false }).limit(200));

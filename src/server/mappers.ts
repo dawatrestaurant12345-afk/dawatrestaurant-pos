@@ -1,6 +1,7 @@
 // Database rows → the JSON shapes the original Express API returned (Mongoose documents),
 // so every screen keeps reading `_id`, `orderNumber`, `items[]`, `createdAt`… unchanged.
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { cleanDayStartHour, DEFAULT_DAY_START_HOUR } from '@/lib/business-day';
 
 type Row = Record<string, any>;
 
@@ -19,6 +20,8 @@ export function restaurantInfo(r: Row) {
     gstRate: r.gst_rate === null || r.gst_rate === undefined ? 5 : Number(r.gst_rate),
     fssaiNumber: r.fssai_number,
     receiptFooter: r.receipt_footer,
+    // Business day start hour (e.g. 6 = 6 AM): bill dates and "today" on screens follow it
+    dayStartHour: cleanDayStartHour(process.env.RESTAURANT_DAY_START_HOUR ?? DEFAULT_DAY_START_HOUR),
     ...guestLinks(r),
   };
 }

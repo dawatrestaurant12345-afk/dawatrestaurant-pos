@@ -7,11 +7,12 @@ import { orderDoc } from './mappers';
 import { broadcast, orderMessages, staffMessage } from './realtime';
 import type { RestaurantRow, StaffRow } from './auth';
 import { env } from './env';
-import { zonedToday } from './time';
+import { businessToday } from './time';
 
-// Today's date in the restaurant's timezone, e.g. "2026-10-28" (day-wise bill numbers)
+// Today's BUSINESS date in the restaurant's timezone, e.g. "2026-10-28" (day-wise bill numbers,
+// discount days). With a 6 AM day start, 2 Dec 01:30 is still "2026-12-01".
 export const localDay = () => {
-  const { y, m, d } = zonedToday(env.timeZone);
+  const { y, m, d } = businessToday(env.timeZone, env.dayStartHour);
   return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 };
 

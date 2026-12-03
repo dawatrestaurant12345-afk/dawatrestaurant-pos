@@ -4,15 +4,15 @@ import { BILL_SELECT } from '@/server/data';
 import { env } from '@/server/env';
 import { json, route } from '@/server/http';
 import { billDoc } from '@/server/mappers';
-import { parseDateParam, zonedDayRange, zonedToday } from '@/server/time';
+import { businessDayRange, businessToday, parseDateParam } from '@/server/time';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 export const GET = route(async (req) => {
   const ctx = await requireManager(); // admin and manager
   const tz = env.timeZone;
-  // "2026-10-27" is a calendar day in the restaurant's timezone
-  const day = parseDateParam(req.nextUrl.searchParams.get('date')) || zonedToday(tz);
-  const { start, end } = zonedDayRange(day.y, day.m, day.d, tz);
+  // "2026-10-27" is a business day (e.g. 6 AM to 6 AM next morning) in the restaurant's timezone
+  const day = parseDateParam(req.nextUrl.searchParams.get('date')) || businessToday(tz, env.dayStartHour);
+  const { start, end } = businessDayRange(day.y, day.m, day.d, tz, env.dayStartHour);
 
   const [summary, bills] = await Promise.all([
     rpc<any>('report_daily', { p_restaurant_id: ctx.restaurantId, p_start: start.toISOString(), p_end: end.toISOString() }),

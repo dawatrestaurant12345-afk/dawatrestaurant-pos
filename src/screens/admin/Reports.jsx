@@ -9,6 +9,7 @@ const PAYMENT_COLORS = { CASH: '#38a169', UPI: '#3182ce', CARD: '#805ad5' };
 import { useAuth } from '../../context/AuthContext';
 import { CircleCheckIcon, ClipboardListIcon, IndianRupeeIcon, TrophyIcon } from 'lucide-react';
 import { tableLabel } from '@/lib/tables';
+import { businessDateString } from '@/lib/business-day';
 import Loader from '../../components/shared/Loader';
 
 export default function Reports() {
@@ -18,8 +19,9 @@ export default function Reports() {
   const [daily, setDaily] = useState(null);
   const [monthly, setMonthly] = useState(null);
   const [reportLoading, setReportLoading] = useState(true);
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
-  const [year, setYear] = useState(new Date().getFullYear());
+  // Today's business date (after midnight, before the day-start hour, it is still yesterday)
+  const [date, setDate] = useState(() => businessDateString(restaurant?.dayStartHour));
+  const [year, setYear] = useState(() => Number(businessDateString(restaurant?.dayStartHour).slice(0, 4)));
 
   useEffect(() => {
     setReportLoading(true);
