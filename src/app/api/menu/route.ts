@@ -4,7 +4,7 @@ import { ApiError, json, readBody, route } from '@/server/http';
 import { menuItemDoc } from '@/server/mappers';
 import { broadcast, publicMessage } from '@/server/realtime';
 import { escapeLike } from '@/server/validate';
-import { menuFields, validPrice } from './shared';
+import { assertCodeFree, menuFields, validPrice } from './shared';
 
 export const GET = route(async (req) => {
   const { staff, restaurant } = await optionalStaff();
@@ -37,6 +37,7 @@ export const POST = route(async (req) => {
 
   const fields = menuFields(body);
   if (!fields.category) throw new ApiError(400, 'Category is required');
+  await assertCodeFree(ctx.restaurantId, fields.code);
   const row = must(await db().from('menu_items')
     .insert({ ...fields, name: trimmedName, restaurant_id: ctx.restaurantId })
     .select('*').single());

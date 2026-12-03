@@ -1,10 +1,10 @@
 import { requireManager } from '@/server/auth';
-import { db } from '@/server/db';
+import { db, must } from '@/server/db';
 import { ApiError, isUuid, json, readBody, route } from '@/server/http';
 import { menuItemDoc } from '@/server/mappers';
 import { broadcast, publicMessage } from '@/server/realtime';
 import { escapeLike } from '@/server/validate';
-import { menuFields, validPrice } from '../shared';
+import { assertCodeFree, menuFields, validPrice } from '../shared';
 
 export const PUT = route(async (req, { id }) => {
   const ctx = await requireManager();
@@ -20,6 +20,11 @@ export const PUT = route(async (req, { id }) => {
       .eq('restaurant_id', ctx.restaurantId).neq('id', id).ilike('name', escapeLike(trimmedName)).limit(1);
     if (existing?.length) throw new ApiError(400, 'A menu item with this name already exists');
     update.name = trimmedName;
+  }
+  if (update.code) {
+    // Only a CHANGED code is checked, so dishes that already share a code can still be edited
+    const current = must(await db().from('menu_items').select('code').eq('id', id).eq('restaurant_id', ctx.restaurantId).maybeSingle()) as { code: string } | null;
+    if (current && current.code !== update.code) await assertCodeFree(ctx.restaurantId, update.code, id);
   }
 
   const { data, error } = await db().from('menu_items').update(update)
