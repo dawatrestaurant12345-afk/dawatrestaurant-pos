@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import '@/styles/guest.css';
 
-// The page the table QR opens: Menu, Wi-Fi, Instagram, WhatsApp and Google review.
+// The page the table QR opens: Menu, Today's Special, Google review, Instagram, WhatsApp and Wi-Fi.
 // Links come from Settings → Guest Page (Table QR).
 
 const Chevron = () => (
@@ -15,6 +15,12 @@ const Chevron = () => (
 const MenuIcon = () => (
   <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
     <path d="M4 6.5h16M4 12h16M4 17.5h16" stroke="#1d1712" strokeWidth="2.8" strokeLinecap="round" />
+  </svg>
+);
+
+const StarIcon = () => (
+  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z" fill="#e0a526" stroke="#1d1712" strokeWidth="1.6" strokeLinejoin="round" />
   </svg>
 );
 
@@ -125,14 +131,15 @@ export default function GuestWelcome({ name, links }) {
         </header>
 
         <ul className="gw-links">
-          <Row icon={<MenuIcon />} label="Menu" href="/menu" />
-          <Row icon={<WifiIcon />} label="Connect to Wi-Fi"
-            onClick={links.wifiName ? () => setSheet('wifi') : missing('Wi-Fi')} />
+          <Row icon={<MenuIcon />} label="View Menu" href="/menu" />
+          <Row icon={<StarIcon />} label="Today's Special" href="/menu?special" />
+          <Row icon={<GoogleIcon />} label="Leave us a Google Review"
+            href={links.googleReviewUrl || undefined} external onClick={missing('Google Review')} />
           <Row icon={<InstagramIcon />} label="Instagram"
             href={links.instagramUrl || undefined} external onClick={missing('Instagram')} />
           <Row icon={<WhatsAppIcon />} label="WhatsApp" href={wa || undefined} external onClick={missing('WhatsApp')} />
-          <Row icon={<GoogleIcon />} label="Leave a Google Review"
-            href={links.googleReviewUrl || undefined} external onClick={missing('Google Review')} />
+          <Row icon={<WifiIcon />} label="Connect to Wi-Fi"
+            onClick={links.wifiName ? () => setSheet('wifi') : missing('Wi-Fi')} />
         </ul>
 
         <footer className="gw-footer">

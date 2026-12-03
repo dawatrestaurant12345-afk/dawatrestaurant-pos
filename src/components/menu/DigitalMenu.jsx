@@ -133,6 +133,17 @@ export default function DigitalMenu({ viewOnly = true }) {
     return list;
   }, [categories, menuItems]);
 
+  // Welcome page → "Today's Special" (/menu?special): open on that category. Without one
+  // (or with no dish in it) the full menu stays open.
+  const openedSpecial = useRef(false);
+  useEffect(() => {
+    if (openedSpecial.current || !categoryList.length) return;
+    openedSpecial.current = true;
+    if (!new URLSearchParams(window.location.search).has('special')) return;
+    const special = categoryList.find(c => /^today.?s special/.test(c.id));
+    if (special) setSelectedCategory(special.id);
+  }, [categoryList]);
+
   // Group items by category
   const groupedItems = useMemo(() => {
     const groups = {};
