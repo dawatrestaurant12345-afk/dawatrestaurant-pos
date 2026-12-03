@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import '@/styles/guest.css';
 
-// The page the table QR opens: Menu, Today's Special, Instagram, Google review, WhatsApp and Wi-Fi.
+// The page the table QR opens: Menu, Today's Special, Google review, Instagram, Wi-Fi and WhatsApp.
 // Links come from Settings → Guest Page (Table QR).
 
 const Chevron = () => (
@@ -133,12 +133,12 @@ export default function GuestWelcome({ name, links }) {
         <ul className="gw-links">
           <Row icon={<MenuIcon />} label="View Menu" href="/menu" />
           <Row icon={<StarIcon />} label="Today's Special" href="/special" />
-          <Row icon={<InstagramIcon />} label="Instagram"
-            href={links.instagramUrl || undefined} external onClick={missing('Instagram')} />
           <Row icon={<GoogleIcon />} label="Google Review"
             href={links.googleReviewUrl || undefined} external onClick={missing('Google Review')} />
-          <Row icon={<WhatsAppIcon />} label="WhatsApp" href={wa || undefined} external onClick={missing('WhatsApp')} />
+          <Row icon={<InstagramIcon />} label="Instagram"
+            href={links.instagramUrl || undefined} external onClick={missing('Instagram')} />
           <Row icon={<WifiIcon />} label="Connect to Wi-Fi" onClick={() => setSheet('wifi')} />
+          <Row icon={<WhatsAppIcon />} label="WhatsApp" href={wa || undefined} external onClick={missing('WhatsApp')} />
         </ul>
 
         <footer className="gw-footer">
