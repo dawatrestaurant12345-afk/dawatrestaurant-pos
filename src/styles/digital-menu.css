@@ -20,7 +20,7 @@
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  overflow-x: hidden;
+  overflow-x: clip; /* not "hidden": that stops the category bar from staying at the top */
   box-sizing: border-box;
 }
 
