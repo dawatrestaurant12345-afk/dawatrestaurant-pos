@@ -7,6 +7,7 @@ import { useSocket } from '../../context/SocketContext';
 import { ArmchairIcon, CircleCheckIcon, CircleDotIcon, XIcon } from 'lucide-react';
 import TableSectionSelect, { useTableSection } from '../../components/shared/TableSectionSelect';
 import MergeTablesModal from '../../components/shared/MergeTablesModal';
+import ShiftTableModal from '../../components/shared/ShiftTableModal';
 import { TABLE_SECTIONS, sectionLabel, tableLabel } from '../../lib/tables';
 import Loader from '../../components/shared/Loader';
 
@@ -21,6 +22,7 @@ export default function Tables() {
   const [editSection, setEditSection] = useState('ac');
   const [section, setSection] = useTableSection();
   const [showMerge, setShowMerge] = useState(false);
+  const [showShift, setShowShift] = useState(false);
   const [form, setForm] = useState({ tableNumber: '', capacity: 4, section: 'ac' });
 
   const load = async () => {
@@ -112,6 +114,7 @@ export default function Tables() {
         <h1>Table Management</h1>
         <div className="flex-gap">
           <TableSectionSelect value={section} onChange={setSection} counts={counts} />
+          <button className="btn btn-ghost" onClick={() => setShowShift(true)}>Shift Table</button>
           <button className="btn btn-ghost" onClick={() => setShowMerge(true)}>Merge Tables</button>
           <button className="btn btn-primary" onClick={() => { setForm(p => ({ ...p, section })); setShowAddModal(true); }}>+ Add Table</button>
         </div>
@@ -246,6 +249,9 @@ export default function Tables() {
 
       {showMerge && (
         <MergeTablesModal tables={tables} onClose={() => setShowMerge(false)} onDone={() => { setShowMerge(false); load(); }} />
+      )}
+      {showShift && (
+        <ShiftTableModal tables={tables} onClose={() => setShowShift(false)} onDone={() => { setShowShift(false); load(); }} />
       )}
 
       {/* ─── ADD TABLE MODAL ─── */}

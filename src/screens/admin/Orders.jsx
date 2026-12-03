@@ -58,7 +58,8 @@ export default function Orders() {
     const onKot = () => load();
     socket.on('kot-updated', onKot);
     socket.on('items-ready', onKot); // the kitchen ticked a dish Ready
-    return () => { socket.off('kot-updated', onKot); socket.off('items-ready', onKot); };
+    socket.on('table-shifted', onKot);
+    return () => { socket.off('kot-updated', onKot); socket.off('items-ready', onKot); socket.off('table-shifted', onKot); };
   }, [socket, filter]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const reprintKot = async (order) => {

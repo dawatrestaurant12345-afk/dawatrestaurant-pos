@@ -53,7 +53,8 @@ export default function WaiterOrders() {
       if (selected?._id === updated._id) setSelected(updated);
     };
     socket.on('items-ready', onItemsReady);
-    return () => { socket.off('order-status-updated'); socket.off('items-ready', onItemsReady); };
+    socket.on('table-shifted', onItemsReady); // the order moved to another table
+    return () => { socket.off('order-status-updated'); socket.off('items-ready', onItemsReady); socket.off('table-shifted', onItemsReady); };
   }, [socket, selected]);
 
   const markServed = async (id) => {

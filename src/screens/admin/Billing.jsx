@@ -63,7 +63,7 @@ export default function Billing() {
 
   useEffect(() => {
     if (!socket) return;
-    const orderEvents = ['order-created', 'order-updated', 'order-status-updated', 'bill-requested'];
+    const orderEvents = ['order-created', 'order-updated', 'order-status-updated', 'bill-requested', 'table-shifted'];
     const onBill = () => { loadOrders(); loadBills(); };
     orderEvents.forEach(ev => socket.on(ev, loadOrders));
     socket.on('bill-created', onBill);

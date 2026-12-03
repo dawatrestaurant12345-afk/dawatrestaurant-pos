@@ -8,6 +8,7 @@ import OrderModal from './OrderModal';
 import { ArmchairIcon, XIcon } from 'lucide-react';
 import TableSectionSelect, { useTableSection } from '../../components/shared/TableSectionSelect';
 import MergeTablesModal from '../../components/shared/MergeTablesModal';
+import ShiftTableModal from '../../components/shared/ShiftTableModal';
 import { TABLE_SECTIONS, sectionLabel, tableLabel } from '../../lib/tables';
 
 export default function WaiterTables() {
@@ -20,6 +21,7 @@ export default function WaiterTables() {
   const [loading, setLoading] = useState(true);
   const [section, setSection] = useTableSection();
   const [showMerge, setShowMerge] = useState(false);
+  const [showShift, setShowShift] = useState(false);
   const socket = useSocket();
 
   const load = async () => {
@@ -88,6 +90,7 @@ export default function WaiterTables() {
         <h1>Tables</h1>
         <div className="flex-gap">
           <TableSectionSelect value={section} onChange={setSection} counts={counts} />
+          <button className="btn btn-ghost" onClick={() => setShowShift(true)}>Shift Table</button>
           <button className="btn btn-ghost" onClick={() => setShowMerge(true)}>Merge Tables</button>
         </div>
         <div className="wt-legend">
@@ -225,6 +228,9 @@ export default function WaiterTables() {
 
       {showMerge && (
         <MergeTablesModal tables={tables} onClose={() => setShowMerge(false)} onDone={() => { setShowMerge(false); load(); }} />
+      )}
+      {showShift && (
+        <ShiftTableModal tables={tables} onClose={() => setShowShift(false)} onDone={() => { setShowShift(false); load(); }} />
       )}
 
       {/* ── Order modal ── */}

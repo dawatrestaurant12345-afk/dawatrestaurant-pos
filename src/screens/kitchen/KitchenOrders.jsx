@@ -150,6 +150,9 @@ function KitchenCard({ order, onStatusChange, onToggleItem }) {
             ) : (
               <div style={{ fontWeight: 800, fontSize: '1rem', color: headerStyle.text }}>
                 Table T{[order.tableNumber, ...new Set(order.items.map(i => i.tableNumber).filter(n => n && n !== order.tableNumber))].map(tableLabel).join(' + T')}
+                {order.shiftedFrom?.length > 0 && (
+                  <span style={{ marginLeft: 6, fontSize: 12, fontWeight: 700, color: '#C05621' }}>(was T{order.shiftedFrom.map(tableLabel).join(', T')})</span>
+                )}
               </div>
             )}
             <div style={{ fontSize: 12, color: '#718096', marginTop: 2 }}>
@@ -354,6 +357,13 @@ export default function KitchenOrders() {
       setOrders(prev => prev.map(o => (o._id === updated._id ? updated : o)));
     });
 
+    // Guests moved to another table: same order, only the table changes
+    socket.on('table-shifted', ({ order: updated, from, to }) => {
+      if (!updated) return;
+      setOrders(prev => prev.map(o => (o._id === updated._id ? updated : o)));
+      toast(`T${tableLabel(from)} moved to T${tableLabel(to)}`, { duration: 8000 });
+    });
+
     socket.on('order-status-updated', (updated) => {
       if (['completed', 'cancelled', 'served', 'awaiting'].includes(updated.status)) {
         setOrders(prev => prev.filter(o => o._id !== updated._id));
@@ -379,6 +389,7 @@ export default function KitchenOrders() {
       socket.off('order-status-updated');
       socket.off('items-cancelled');
       socket.off('items-ready');
+      socket.off('table-shifted');
     };
   }, [socket]);
 
