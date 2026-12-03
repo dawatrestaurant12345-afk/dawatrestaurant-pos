@@ -14,7 +14,7 @@ import Loader from '../../components/shared/Loader';
 import { dayLabel, weekday } from '@/lib/reportExcel';
 
 const money = (n) => `₹${Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const dayCell = { paddingTop: 8, paddingBottom: 8 }; // a whole month fits with less scrolling
+const dayCell = { padding: '8px 10px' }; // a whole month fits with less scrolling
 
 export default function Reports() {
   const { restaurant } = useAuth();
@@ -213,7 +213,7 @@ export default function Reports() {
             ) : reportLoading ? <Loader label="Loading report…" /> : monthly && (
               <div className="table-wrapper">
                 <table style={{ minWidth: 0 }}>
-                  <thead><tr><th>Bill Date</th><th>Day</th><th style={{ textAlign: 'right' }}>Bill Amount</th></tr></thead>
+                  <thead><tr><th style={dayCell}>Bill Date</th><th style={dayCell}>Day</th><th style={{ ...dayCell, textAlign: 'right' }}>Bill Amount</th></tr></thead>
                   <tbody>
                     {monthly.length === 0 && (
                       <tr><td colSpan={3} className="text-center text-muted" style={{ padding: 40 }}>No bills between these dates</td></tr>
@@ -227,8 +227,8 @@ export default function Reports() {
                     ))}
                     {monthly.length > 0 && (
                       <tr style={{ background: '#fff3ee', fontWeight: 800 }}>
-                        <td colSpan={2}>TOTAL</td>
-                        <td style={{ textAlign: 'right', color: '#FF6B35', fontSize: '1.05rem' }}>{money(monthly.reduce((s, d) => s + d.revenue, 0))}</td>
+                        <td colSpan={2} style={{ padding: '12px 10px' }}>TOTAL</td>
+                        <td style={{ padding: '12px 10px', textAlign: 'right', color: '#FF6B35', fontSize: '1.05rem' }}>{money(monthly.reduce((s, d) => s + d.revenue, 0))}</td>
                       </tr>
                     )}
                   </tbody>
