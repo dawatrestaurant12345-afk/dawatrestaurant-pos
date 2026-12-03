@@ -161,6 +161,7 @@
   position: relative;
   overflow: hidden;
   scroll-margin-top: 70px;
+  content-visibility: auto;
 }
 
 .dm-card-header { text-align: center; margin-bottom: 10px; }
@@ -250,41 +251,27 @@
 /* ─── FOOTER ─── */
 .dm-footer {
   text-align: center;
-  padding: 36px 20px 20px;
+  padding: 34px 16px 8px;
   display: flex;
   flex-direction: column;
   align-items: center;
 }
-
-.dm-footer-tagline {
-  font-family: 'Playfair Display', Georgia, serif;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--dm-gold);
-  margin: 0 0 10px;
+.dm-footer-card {
+  width: 100%; box-sizing: border-box; padding: 26px 22px 24px; border-radius: 24px; background: #fffcf6;
+  border: 1px solid rgba(201, 150, 58, 0.5); outline: 1px solid rgba(201, 150, 58, 0.22); outline-offset: -8px;
 }
-
-.dm-footer-info { font-size: 13.5px; color: var(--dm-ink); margin: 0 0 12px; }
-.dm-footer-info a { color: var(--dm-gold) !important; font-weight: 600; }
-
-.dm-footer-fine {
-  font-size: 12px;
-  color: var(--dm-muted);
-  line-height: 1.55;
-  max-width: 320px;
-  margin: 0 0 14px;
+.dm-footer-thanks { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 500; font-size: 20px; color: var(--dm-muted); }
+.dm-footer-name { font-family: 'Playfair Display', Georgia, serif; font-size: 27px; font-weight: 700; line-height: 1.25; color: var(--dm-ink); }
+.dm-footer-address { max-width: 330px; margin: 8px auto 0; font-size: 14px; line-height: 1.55; color: var(--dm-muted); text-wrap: balance; }
+.dm-footer-actions { display: flex; justify-content: center; gap: 10px; margin-top: 18px; }
+.dm-footer-actions a {
+  flex: 1; max-width: 160px; min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border-radius: 999px; border: 1.5px solid var(--dm-gold-2); color: #8f5f14; background: #fff8ea;
+  font-size: 15px; font-weight: 600; text-decoration: none;
 }
-
-.dm-footer-link {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--dm-gold);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  margin-bottom: 18px;
-}
+.dm-footer-fine { font-size: 13px; color: var(--dm-muted); line-height: 1.55; max-width: 320px; margin: 20px 0 12px; }
+.dm-footer-links { display: flex; gap: 22px; justify-content: center; margin-bottom: 16px; }
+.dm-footer-links a { padding: 8px 0; font-size: 14px; font-weight: 600; color: #8f5f14; text-decoration: underline; text-underline-offset: 4px; }
 
 .dm-footer-powered {
   display: flex;
@@ -332,22 +319,7 @@ html:has(.digital-menu-root) body {
   background: #efe3cc;
 }
 
-/* ─── Please Note (house rules from the printed menu) ─── */
-.dm-note {
-  margin: 28px 16px 0;
-  padding: 18px 18px 14px;
-  background: var(--dm-card);
-  border: 1px solid var(--dm-gold-soft);
-  border-radius: 14px;
-}
-.dm-note-title {
-  font-family: 'Playfair Display', Georgia, serif;
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--dm-gold);
-  text-align: center;
-  margin: 0 0 10px;
-}
+/* ─── Note & Terms page ─── */
 .dm-note-list {
   list-style: none;
   margin: 0;
@@ -372,14 +344,6 @@ html:has(.digital-menu-root) body {
   border-radius: 50%;
   background: var(--dm-gold-2);
 }
-.dm-note-sign {
-  text-align: right;
-  font-style: italic;
-  font-weight: 600;
-  color: var(--dm-gold);
-  font-size: 13px;
-  margin-top: 8px;
-}
 .dm-note-thoughts {
   margin: 22px 0 0;
   padding: 16px;
@@ -395,4 +359,3 @@ html:has(.digital-menu-root) body {
   color: var(--dm-ink);
 }
 .dm-note-thoughts .dm-note-thanks { font-style: normal; margin: 8px 0 0; color: var(--dm-gold); }
-.dm-footer-links { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; }

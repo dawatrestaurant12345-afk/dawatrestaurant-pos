@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import axios from 'axios';
 import { createRealtimeSocket } from '@/lib/realtime-client';
-import { HOUSE_RULES } from '@/lib/house-rules';
 import GuestHero from './GuestHero';
 
 // Indian rupees, Indian digit grouping: ₹174, ₹1,499, ₹14,399
@@ -31,10 +30,23 @@ const CATEGORY_SUBTITLES = {
   dessert: 'A sweet finish'
 };
 
-export default function DigitalMenu({ viewOnly = true }) {
-  const [menuItems, setMenuItems] = useState([]);
-  const [categories, setCategories] = useState([]);
-  const [loading, setLoading] = useState(true);
+const PhoneIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path d="M5 4h4l1.8 4.6-2.3 1.6a11.5 11.5 0 0 0 5.3 5.3l1.6-2.3L20 15v4a1.6 1.6 0 0 1-1.7 1.6A15.6 15.6 0 0 1 3.4 5.7 1.6 1.6 0 0 1 5 4z" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" />
+  </svg>
+);
+
+const PinIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path d="M12 21.2s7-6.1 7-11.4A7 7 0 0 0 5 9.8c0 5.3 7 11.4 7 11.4z" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" />
+    <circle cx="12" cy="9.8" r="2.5" stroke="currentColor" strokeWidth="1.9" />
+  </svg>
+);
+
+export default function DigitalMenu({ initialItems = [], initialCategories = [], contact = {} }) {
+  const [menuItems, setMenuItems] = useState(initialItems);
+  const [categories, setCategories] = useState(initialCategories);
+  const [loading, setLoading] = useState(!initialItems.length);
   const [selectedCategory, setSelectedCategory] = useState('all');
   const sectionRefs = useRef({});
 
@@ -65,8 +77,11 @@ export default function DigitalMenu({ viewOnly = true }) {
   };
 
   useEffect(() => {
-    fetchMenu();
-    fetchCategories();
+    // The page arrives with the menu already in it
+    if (!initialItems.length) {
+      fetchMenu();
+      fetchCategories();
+    }
 
     // Setup Realtime connection to receive live updates from Admin -> Menu
     let socket;
@@ -81,11 +96,11 @@ export default function DigitalMenu({ viewOnly = true }) {
       console.warn('Realtime socket not initialized:', e);
     }
 
-    // Polling fallback every 15 seconds to ensure live sync
+    // Fallback when the live connection is lost
     const interval = setInterval(() => {
       fetchMenu();
       fetchCategories();
-    }, 15000);
+    }, 60000);
 
     // Refetch when tab becomes visible
     const onVisibilityChange = () => {
@@ -212,7 +227,7 @@ export default function DigitalMenu({ viewOnly = true }) {
         {loading ? (
           <div className="dm-loading">
             <div className="dm-spinner" />
-            <p>Brewing our menu for you...</p>
+            <p>Getting our menu ready…</p>
           </div>
         ) : categoryList.length === 0 ? (
           <div className="dm-empty">
@@ -235,6 +250,8 @@ export default function DigitalMenu({ viewOnly = true }) {
                   className="dm-menu-card"
                   ref={el => { sectionRefs.current[cat.id] = el; }}
                   id={`cat-${cat.id}`}
+                  // Phones draw a section only when it comes near the screen; this is its height until then
+                  style={{ containIntrinsicSize: `auto ${110 + items.length * 49}px` }}
                 >
                   <div className="dm-card-header">
                     <h2 className="dm-card-title">{cat.name}</h2>
@@ -263,25 +280,26 @@ export default function DigitalMenu({ viewOnly = true }) {
           </div>
         )}
 
-        {/* ─── PLEASE NOTE (the Note from the printed menu) ─── */}
-        <section className="dm-note" id="note" aria-labelledby="dm-note-title">
-          <h2 className="dm-note-title" id="dm-note-title">Please Note</h2>
-          <ul className="dm-note-list">
-            {HOUSE_RULES.map(rule => <li key={rule}>{rule}</li>)}
-          </ul>
-          <div className="dm-note-sign">— Management</div>
-        </section>
-
         {/* ─── FOOTER ─── */}
         <footer className="dm-footer">
-          <div className="dm-footer-tagline">DAWAT RESTAURANT</div>
+          <div className="dm-footer-card">
+            <div className="dm-footer-thanks">Thank you for dining with us</div>
+            <div className="dm-footer-name">Dawat Restaurant</div>
+            {contact.address && <p className="dm-footer-address">{contact.address}</p>}
+            <div className="dm-footer-actions">
+              {contact.phone && <a href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`}><PhoneIcon />Call us</a>}
+              {contact.address && (
+                <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Dawat Restaurant, ${contact.address}`)}`} target="_blank" rel="noopener noreferrer"><PinIcon />Directions</a>
+              )}
+            </div>
+          </div>
           <p className="dm-footer-fine">
-            All prices are in Indian Rupees (INR). GST extra as applicable.
+            Prices are in Indian Rupees. GST extra as applicable.
             Please tell us about any allergies.
           </p>
           <div className="dm-footer-links">
-            <a className="dm-footer-link" href="/terms">Note &amp; Terms</a>
-            <a className="dm-footer-link" href="/privacy">Privacy Policy</a>
+            <a href="/terms">Note &amp; Terms</a>
+            <a href="/privacy">Privacy Policy</a>
           </div>
           <div className="dm-footer-powered"><span>Powered by <a href="https://www.noortechnolab.online/" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'none' }}><strong>NoorTechnolab</strong></a></span></div>
         </footer>
