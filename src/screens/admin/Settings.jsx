@@ -18,7 +18,7 @@ const FIELDS = [
   { key: 'fssaiNumber', label: 'FSSAI Licence No.', placeholder: 'Optional' },
   { key: 'receiptFooter', label: 'Bill Footer Message', placeholder: 'Thank you for dining with us!' },
   // Guest page the table QR opens
-  { section: 'Guest Page (Table QR)', key: 'wifiName', label: 'Wi-Fi Name', placeholder: 'e.g. Dawat_Guest' },
+  { section: 'Guest Page (Table QR)', key: 'wifiName', label: 'Wi-Fi Name', placeholder: 'e.g. Dawat_Guest', hint: 'Leave empty to show guests "Free Wi-Fi Coming Soon".' },
   { key: 'wifiPassword', label: 'Wi-Fi Password', placeholder: 'Shown to guests who tap Connect to Wi-Fi' },
   { key: 'instagramUrl', label: 'Instagram', placeholder: 'https://instagram.com/dawat or @dawat' },
   { key: 'whatsappNumber', label: 'WhatsApp Number', placeholder: 'e.g. 9876543210', hint: '10-digit Indian number or with country code.' },

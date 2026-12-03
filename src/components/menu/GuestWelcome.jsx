@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import '@/styles/guest.css';
 
-// The page the table QR opens: Menu, Today's Special, Google review, Instagram, WhatsApp and Wi-Fi.
+// The page the table QR opens: Menu, Today's Special, Instagram, Google review, WhatsApp and Wi-Fi.
 // Links come from Settings → Guest Page (Table QR).
 
 const Chevron = () => (
@@ -133,13 +133,12 @@ export default function GuestWelcome({ name, links }) {
         <ul className="gw-links">
           <Row icon={<MenuIcon />} label="View Menu" href="/menu" />
           <Row icon={<StarIcon />} label="Today's Special" href="/menu?special" />
-          <Row icon={<GoogleIcon />} label="Leave us a Google Review"
-            href={links.googleReviewUrl || undefined} external onClick={missing('Google Review')} />
           <Row icon={<InstagramIcon />} label="Instagram"
             href={links.instagramUrl || undefined} external onClick={missing('Instagram')} />
+          <Row icon={<GoogleIcon />} label="Leave us a Google Review"
+            href={links.googleReviewUrl || undefined} external onClick={missing('Google Review')} />
           <Row icon={<WhatsAppIcon />} label="WhatsApp" href={wa || undefined} external onClick={missing('WhatsApp')} />
-          <Row icon={<WifiIcon />} label="Connect to Wi-Fi"
-            onClick={links.wifiName ? () => setSheet('wifi') : missing('Wi-Fi')} />
+          <Row icon={<WifiIcon />} label="Connect to Wi-Fi" onClick={() => setSheet('wifi')} />
         </ul>
 
         <footer className="gw-footer">
@@ -150,7 +149,14 @@ export default function GuestWelcome({ name, links }) {
       {sheet && (
         <div className="gw-sheet-backdrop" onClick={() => setSheet(null)}>
           <div className="gw-sheet" role="dialog" aria-modal="true" aria-labelledby="gw-sheet-title" onClick={e => e.stopPropagation()}>
-            {sheet === 'wifi' ? (
+            {sheet === 'wifi' && !links.wifiName ? (
+              <div className="gw-soon">
+                <span className="gw-icon"><WifiIcon /></span>
+                <h2 id="gw-sheet-title">Free Wi-Fi Coming Soon!</h2>
+                <p>We&apos;re getting things set up to bring you high-speed guest Wi-Fi very soon.</p>
+                <p className="gw-soon-end">Until then, sit back, relax and enjoy your food.</p>
+              </div>
+            ) : sheet === 'wifi' ? (
               <>
                 <h2 id="gw-sheet-title">Free Wi-Fi</h2>
                 <p>Open your phone&apos;s Wi-Fi settings, choose this network and paste the password.</p>

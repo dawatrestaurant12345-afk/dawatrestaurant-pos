@@ -94,6 +94,10 @@
 @media (min-width: 560px) { .gw-sheet-backdrop { align-items: center; } .gw-sheet { border-radius: 22px; } }
 .gw-sheet h2 { font-family: 'Playfair Display', Georgia, serif; font-size: 22px; margin: 0 0 6px; }
 .gw-sheet p { margin: 0 0 14px; color: var(--gw-muted); font-size: 14px; line-height: 1.5; }
+.gw-soon { text-align: center; padding-top: 4px; }
+.gw-soon .gw-icon { margin: 0 auto 14px; }
+.gw-soon p { text-wrap: balance; font-size: 15px; max-width: 320px; margin: 0 auto 12px; }
+.gw-soon .gw-soon-end { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 20px; line-height: 1.3; color: var(--gw-ink); margin-bottom: 18px; }
 .gw-field { background: #fff9ef; border: 1px solid rgba(217, 178, 106, 0.45); border-radius: 14px; padding: 10px 14px; margin-bottom: 10px; }
 .gw-field small { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gw-muted); }
 .gw-field-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
