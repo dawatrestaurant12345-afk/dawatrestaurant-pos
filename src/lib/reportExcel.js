@@ -180,51 +180,22 @@ export async function downloadDailyReport(daily, date, restaurant) {
   await save(wb, `Daily_Report_${date}.xlsx`);
 }
 
-/** Monthly report: Month-wise and Day-wise sheets for a year. */
-export async function downloadMonthlyReport(monthly, days, year, restaurant) {
+/** "01-Oct-2026" for a YYYY-MM-DD date (Reports screen and Excel). */
+export const dayLabel = (iso) => fmtDate(isoToDate(iso));
+export const weekday = (iso) => isoToDate(iso).toLocaleDateString('en-IN', { weekday: 'long' });
+
+/** Monthly report: bill amount per day between two dates (YYYY-MM-DD), with the total. */
+export async function downloadMonthlyReport(days, from, to, restaurant) {
   const wb = await newWorkbook();
-  const months = monthly.monthlyData || [];
-
-  const monthCols = [
-    { key: 'month', header: 'Month', width: 16 },
-    { key: 'orders', header: 'Bills', width: 10 },
-    { key: 'revenue', header: 'Revenue', width: 16, money: true },
-    { key: 'avg', header: 'Avg per Bill', width: 15, money: true },
-    { key: 'cash', header: 'Cash', width: 14, money: true },
-    { key: 'upi', header: 'UPI', width: 14, money: true },
-    { key: 'card', header: 'Card', width: 14, money: true },
+  const cols = [
+    { key: 'date', header: 'Bill Date', width: 20, date: true },
+    { key: 'day', header: 'Day', width: 20 },
+    { key: 'amount', header: 'Bill Amount', width: 22, money: true },
   ];
-  // Payment split per month, from the day-wise data
-  const byMonth = Array.from({ length: 12 }, () => ({ cash: 0, upi: 0, card: 0 }));
-  days.forEach(d => {
-    const m = Number(d.date.slice(5, 7)) - 1;
-    PAY_MODES.forEach(([mode]) => { byMonth[m][mode] += Number(d[mode]) || 0; });
-  });
-  const payTotal = (mode) => byMonth.reduce((s, m) => s + m[mode], 0);
-  const mws = wb.addWorksheet('Month-wise');
-  header(mws, restaurant, `Monthly Sales Report — ${year}`, monthCols);
-  addRows(mws, monthCols, months.map((m, i) => ({ ...m, avg: m.orders > 0 ? m.revenue / m.orders : 0, ...byMonth[i] })));
-  const totalBills = months.reduce((s, m) => s + m.orders, 0);
-  const totalRevenue = months.reduce((s, m) => s + m.revenue, 0);
-  totalRow(mws, monthCols, { month: 'TOTAL', orders: totalBills, revenue: totalRevenue, avg: totalBills ? totalRevenue / totalBills : 0, cash: payTotal('cash'), upi: payTotal('upi'), card: payTotal('card') });
-
-  const dayCols = [
-    { key: 'date', header: 'Date', width: 14, date: true },
-    { key: 'day', header: 'Day', width: 12 },
-    { key: 'bills', header: 'Bills', width: 10 },
-    { key: 'revenue', header: 'Revenue', width: 16, money: true },
-    { key: 'avg', header: 'Avg per Bill', width: 15, money: true },
-    { key: 'cash', header: 'Cash', width: 14, money: true },
-    { key: 'upi', header: 'UPI', width: 14, money: true },
-    { key: 'card', header: 'Card', width: 14, money: true },
-  ];
-  const dws = wb.addWorksheet('Day-wise');
-  header(dws, restaurant, `Day-wise Sales — ${year}`, dayCols);
-  addRows(dws, dayCols, days.map(d => {
-    const dt = isoToDate(d.date);
-    return { date: dt, day: dt.toLocaleDateString('en-IN', { weekday: 'long' }), bills: d.bills, revenue: d.revenue, avg: d.bills ? d.revenue / d.bills : 0, cash: d.cash || 0, upi: d.upi || 0, card: d.card || 0 };
-  }));
-  totalRow(dws, dayCols, { date: 'TOTAL', bills: totalBills, revenue: totalRevenue, cash: payTotal('cash'), upi: payTotal('upi'), card: payTotal('card') });
-
-  await save(wb, `Monthly_Report_${year}.xlsx`);
+  const ws = wb.addWorksheet('Sales');
+  header(ws, restaurant, `Sales Report — ${dayLabel(from)} to ${dayLabel(to)}`, cols);
+  // Excel stores dates in UTC: a local midnight in India would show as the day before
+  addRows(ws, cols, days.map(d => ({ date: new Date(`${d.date}T00:00:00Z`), day: weekday(d.date), amount: d.revenue })));
+  totalRow(ws, cols, { date: 'TOTAL', amount: days.reduce((s, d) => s + d.revenue, 0) });
+  await save(wb, `Sales_Report_${from}_to_${to}.xlsx`);
 }

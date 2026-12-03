@@ -11,6 +11,10 @@ import { CircleCheckIcon, ClipboardListIcon, IndianRupeeIcon, TrophyIcon } from 
 import { tableLabel } from '@/lib/tables';
 import { businessDateString } from '@/lib/business-day';
 import Loader from '../../components/shared/Loader';
+import { dayLabel, weekday } from '@/lib/reportExcel';
+
+const money = (n) => `₹${Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const dayCell = { paddingTop: 8, paddingBottom: 8 }; // a whole month fits with less scrolling
 
 export default function Reports() {
   const { restaurant } = useAuth();
@@ -21,15 +25,26 @@ export default function Reports() {
   const [reportLoading, setReportLoading] = useState(true);
   // Today's business date (after midnight, before the day-start hour, it is still yesterday)
   const [date, setDate] = useState(() => businessDateString(restaurant?.dayStartHour));
-  const [year, setYear] = useState(() => Number(businessDateString(restaurant?.dayStartHour).slice(0, 4)));
+  // Monthly tab: bill amount per day, From – To (starts as this month so far)
+  const [from, setFrom] = useState(() => `${businessDateString(restaurant?.dayStartHour).slice(0, 8)}01`);
+  const [to, setTo] = useState(() => businessDateString(restaurant?.dayStartHour));
+  const [refresh, setRefresh] = useState(0);
+  const badRange = from > to;
 
   useEffect(() => {
+    if (tab === 'monthly' && badRange) return undefined;
+    let old = false; // the dates were changed again before this answer came
     setReportLoading(true);
     const req = tab === 'daily'
-      ? axios.get(`/api/reports/daily?date=${date}`).then(r => setDaily(r.data))
-      : axios.get(`/api/reports/monthly?year=${year}`).then(r => setMonthly(r.data));
-    req.catch(() => {}).finally(() => setReportLoading(false));
-  }, [tab, date, year]);
+      ? axios.get(`/api/reports/daily?date=${date}`).then(r => { if (!old) setDaily(r.data); })
+      : axios.get(`/api/reports/daywise?from=${from}&to=${to}`).then(r => { if (!old) setMonthly(r.data.days || []); });
+    req.catch(err => {
+      if (old) return;
+      if (tab === 'monthly') setMonthly(null); // never show another period's amounts
+      toast.error(err.response?.data?.message || 'Could not load the report');
+    }).finally(() => { if (!old) setReportLoading(false); });
+    return () => { old = true; };
+  }, [tab, date, from, to, badRange, refresh]);
 
   // How the day's bills were paid (set per bill from Orders → payment button)
   const payments = daily ? ['cash', 'upi', 'card'].map(mode => ({
@@ -39,7 +54,7 @@ export default function Reports() {
   })) : [];
   const pieData = payments.filter(p => p.value > 0);
 
-  // Excel download of the report on screen (daily: summary, bill-wise, item-wise; monthly: month-wise, day-wise)
+  // Excel download of the report on screen (daily: summary, bill-wise, item-wise; monthly: amount per day)
   const downloadExcel = async () => {
     if (downloading) return;
     setDownloading(true);
@@ -50,8 +65,7 @@ export default function Reports() {
         await excel.downloadDailyReport(daily, date, restaurant);
       } else {
         if (!monthly) return;
-        const res = await axios.get(`/api/reports/daywise?year=${year}`);
-        await excel.downloadMonthlyReport(monthly, res.data.days || [], year, restaurant);
+        await excel.downloadMonthlyReport(monthly, from, to, restaurant);
       }
       toast.success('Report downloaded');
     } catch (err) {
@@ -70,7 +84,7 @@ export default function Reports() {
           <button className={`btn btn-sm ${tab === 'daily' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => setTab('daily')}>Daily</button>
           <button className={`btn btn-sm ${tab === 'monthly' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => setTab('monthly')}>Monthly</button>
           <button className="btn btn-sm btn-success" onClick={downloadExcel}
-            disabled={downloading || (tab === 'daily' ? !daily : !monthly)}>
+            disabled={downloading || (tab === 'daily' ? !daily : !monthly?.length || badRange || reportLoading)}>
             {downloading ? 'Preparing…' : 'Download Excel'}
           </button>
         </div>
@@ -177,50 +191,50 @@ export default function Reports() {
           </div>
         )}
 
-        {tab === 'monthly' && reportLoading && <Loader label="Loading report…" />}
-        {tab === 'monthly' && !reportLoading && monthly && (
-          <div>
+        {tab === 'monthly' && (
+          <div style={{ maxWidth: 720 }}>
             <div className="card mb-16">
-              <div className="flex-gap">
-                <label className="form-label" style={{ margin: 0 }}>Year:</label>
-                <select className="form-select" style={{ width: 120 }} value={year} onChange={e => setYear(e.target.value)}>
-                  {[2023, 2024, 2025, 2026].map(y => <option key={y}>{y}</option>)}
-                </select>
+              <div className="flex-gap" style={{ flexWrap: 'wrap' }}>
+                <div className="flex-gap">
+                  <label className="form-label" style={{ margin: 0 }} htmlFor="report-from">From:</label>
+                  <input id="report-from" type="date" className="form-input" style={{ width: 170 }} value={from}
+                    onChange={e => e.target.value && setFrom(e.target.value)} />
+                </div>
+                <div className="flex-gap">
+                  <label className="form-label" style={{ margin: 0 }} htmlFor="report-to">To:</label>
+                  <input id="report-to" type="date" className="form-input" style={{ width: 170 }} value={to}
+                    onChange={e => e.target.value && setTo(e.target.value)} />
+                </div>
+                <button type="button" className="btn btn-primary btn-sm" disabled={badRange || reportLoading} onClick={() => setRefresh(n => n + 1)}>Refresh</button>
               </div>
             </div>
-            <div className="card mb-24">
-              <h3 style={{ fontFamily: 'Inter', fontWeight: 700, fontSize: '1rem', marginBottom: 16 }}>Monthly Revenue — {year}</h3>
-              <ResponsiveContainer width="100%" height={280}>
-                <BarChart data={monthly.monthlyData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-                  <XAxis dataKey="month" tick={{ fontSize: 11 }} tickFormatter={m => m.slice(0, 3)} />
-                  <YAxis tick={{ fontSize: 11 }} tickFormatter={v => `₹${(v / 1000).toFixed(0)}k`} />
-                  <Tooltip formatter={v => [`₹${v.toLocaleString()}`, 'Revenue']} />
-                  <Bar dataKey="revenue" fill="#FF6B35" radius={[4, 4, 0, 0]} name="Revenue" />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-            <div className="table-wrapper">
-              <table>
-                <thead><tr><th>Month</th><th>Orders</th><th>Revenue</th><th>Avg per Order</th></tr></thead>
-                <tbody>
-                  {monthly.monthlyData.map((m, i) => (
-                    <tr key={i}>
-                      <td><strong>{m.month}</strong></td>
-                      <td>{m.orders}</td>
-                      <td><strong style={{ color: '#FF6B35' }}>₹{m.revenue.toLocaleString()}</strong></td>
-                      <td>{m.orders > 0 ? `₹${Math.round(m.revenue / m.orders)}` : '-'}</td>
-                    </tr>
-                  ))}
-                  <tr style={{ background: '#fff3ee', fontWeight: 700 }}>
-                    <td>TOTAL</td>
-                    <td>{monthly.monthlyData.reduce((s, m) => s + m.orders, 0)}</td>
-                    <td style={{ color: '#FF6B35' }}>₹{monthly.monthlyData.reduce((s, m) => s + m.revenue, 0).toLocaleString()}</td>
-                    <td>-</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            {badRange ? (
+              <div className="empty-state card"><p>The From date must be before the To date.</p></div>
+            ) : reportLoading ? <Loader label="Loading report…" /> : monthly && (
+              <div className="table-wrapper">
+                <table style={{ minWidth: 0 }}>
+                  <thead><tr><th>Bill Date</th><th>Day</th><th style={{ textAlign: 'right' }}>Bill Amount</th></tr></thead>
+                  <tbody>
+                    {monthly.length === 0 && (
+                      <tr><td colSpan={3} className="text-center text-muted" style={{ padding: 40 }}>No bills between these dates</td></tr>
+                    )}
+                    {monthly.map(d => (
+                      <tr key={d.date}>
+                        <td style={{ ...dayCell, whiteSpace: 'nowrap' }}><strong>{dayLabel(d.date)}</strong></td>
+                        <td style={dayCell}>{weekday(d.date)}</td>
+                        <td style={{ ...dayCell, textAlign: 'right' }}>{money(d.revenue)}</td>
+                      </tr>
+                    ))}
+                    {monthly.length > 0 && (
+                      <tr style={{ background: '#fff3ee', fontWeight: 800 }}>
+                        <td colSpan={2}>TOTAL</td>
+                        <td style={{ textAlign: 'right', color: '#FF6B35', fontSize: '1.05rem' }}>{money(monthly.reduce((s, d) => s + d.revenue, 0))}</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         )}
       </div>

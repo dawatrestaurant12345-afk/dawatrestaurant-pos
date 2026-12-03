@@ -73,17 +73,14 @@ describe('Excel reports', () => {
     expect(items[items.length - 1]).toEqual(['', 'TOTAL', 15, '', 3020]);
   });
 
-  test('monthly report: Month-wise and Day-wise sheets', async () => {
-    const monthly = { monthlyData: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
-      .map(month => ({ month, revenue: month === 'October' ? 7860 : 0, orders: month === 'October' ? 7 : 0 })) };
-    await downloadMonthlyReport(monthly, [{ date: '2026-10-27', bills: 3, revenue: 1860, cash: 1860, upi: 0, card: 0 }, { date: '2026-10-28', bills: 4, revenue: 6000, cash: 1000, upi: 3000, card: 2000 }], 2026, restaurant);
-    expect(saved!.name).toBe('Monthly_Report_2026.xlsx');
-    const wb = await readSaved();
-    expect(wb.worksheets.map(w => w.name)).toEqual(['Month-wise', 'Day-wise']);
-    const months = values(wb.getWorksheet('Month-wise')!);
-    expect(months).toContainEqual(['October', 7, 7860, 7860 / 7, 2860, 3000, 2000]);
-    expect(months[months.length - 1]).toEqual(['TOTAL', 7, 7860, 7860 / 7, 2860, 3000, 2000]);
-    const days = values(wb.getWorksheet('Day-wise')!);
-    expect(days.some(r => r[1] === 'Wednesday' && r[2] === 4 && r[3] === 6000 && r[5] === 1000 && r[6] === 3000 && r[7] === 2000)).toBe(true);
+  test('monthly report: bill amount per day with the total', async () => {
+    await downloadMonthlyReport([{ date: '2026-10-27', bills: 3, revenue: 1860 }, { date: '2026-10-28', bills: 4, revenue: 6000 }], '2026-10-01', '2026-10-31', restaurant);
+    expect(saved!.name).toBe('Sales_Report_2026-10-01_to_2026-10-31.xlsx');
+    const ws = (await readSaved()).getWorksheet('Sales')!;
+    const rows = values(ws);
+    expect(rows).toContainEqual(['Bill Date', 'Day', 'Bill Amount']);
+    // the Excel date is the same day as on screen (not the day before)
+    expect(rows).toContainEqual([new Date('2026-10-28T00:00:00Z'), 'Wednesday', 6000]);
+    expect(rows[rows.length - 1]).toEqual(['TOTAL', '', 7860]);
   });
 });
