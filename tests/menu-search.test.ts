@@ -24,7 +24,7 @@ test('at the start of the menu it shows what there is', () => {
 
 test('no exact code: works as before (code start or name)', () => {
   expect(names(searchDishes(menu, '27'))).toEqual(['270', '271', '272', '273', '274', '275', '276', '277', '278', '279']);
-  expect(searchDishes(menu, 'chapati').map(d => d.name)).toEqual(['Butter Chapati (old)', 'Butter Chapati']);
+  expect(searchDishes(menu, 'chapati').map((d: { name: string }) => d.name)).toEqual(['Butter Chapati (old)', 'Butter Chapati']);
   expect(names(searchDishes(menu, '.01'))).toEqual(['.01']);
   expect(searchDishes(menu, '').length).toBe(menu.length);
 });
