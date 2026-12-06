@@ -6,12 +6,14 @@ import toast from 'react-hot-toast';
 import { XIcon } from 'lucide-react';
 import { billDiscount, computeTotals, printReceipt, receiptBillNo } from './receipt';
 import { tableLabel } from '@/lib/tables';
+import DiscountBox from './DiscountBox';
 
 /**
  * Bill History → "Edit & Print": change the dishes of a bill that was already generated
  * (a dish spoilt, sent back or added later). The SAME bill is updated (same Bill No, same order)
  * and printed again. Dishes already on the bill keep their billed price; added dishes use the
- * menu price. The bill's discount and GST are worked out again on the new amount.
+ * menu price. The discount (% or ₹) and No GST can also be changed, as on the Billing page; they
+ * are worked out again on the new amount.
  */
 export default function EditBillModal({ bill, restaurant, onClose, onSaved }) {
   // One line per dish (the bill may list the same dish in more than one batch)
@@ -47,11 +49,24 @@ export default function EditBillModal({ bill, restaurant, onClose, onSaved }) {
 
   const kept = lines.filter(l => l.quantity > 0);
   const subtotal = Math.round(kept.reduce((n, l) => n + l.price * l.quantity, 0) * 100) / 100;
-  const discount = bill.discountType === 'percent' || bill.discountType === 'amount'
-    ? billDiscount(subtotal, { type: bill.discountType, value: bill.discountValue })
-    : Math.min(subtotal, Number(bill.discountAmount) || 0);
-  const totals = computeTotals(subtotal, Number(bill.gstRate) || 0, discount);
-  const changed = totals.totalAmount !== Number(bill.totalAmount)
+  // Discount and No GST, filled in from the bill (old bills only kept a ₹ amount)
+  const settingsGst = restaurant?.gstRate ?? 5;
+  const hadType = bill.discountType === 'percent' || bill.discountType === 'amount';
+  const [discType, setDiscType] = useState(hadType ? bill.discountType : Number(bill.discountAmount) > 0 ? 'amount' : 'none');
+  const [discValue, setDiscValue] = useState(hadType ? String(Number(bill.discountValue)) : Number(bill.discountAmount) > 0 ? String(Number(bill.discountAmount)) : '');
+  const [discReason, setDiscReason] = useState(bill.discountReason || '');
+  const [noGst, setNoGst] = useState(Number(bill.gstRate) === 0 && settingsGst > 0);
+  const discount = discType === 'none' || !(Number(discValue) > 0)
+    ? null
+    : { type: discType, value: Number(discValue), reason: discReason.trim() };
+  const tooMuch = discType === 'percent' && Number(discValue) > 100;
+  const gstRate = noGst ? 0 : Number(bill.gstRate) > 0 ? Number(bill.gstRate) : settingsGst;
+  const totals = computeTotals(subtotal, gstRate, tooMuch ? 0 : billDiscount(subtotal, discount));
+  const discountChanged = (discount?.type || '') !== (hadType ? bill.discountType : '')
+    || (discount?.value || 0) !== (hadType ? Number(bill.discountValue) : 0)
+    || (discount?.reason || '') !== (hadType ? bill.discountReason || '' : '')
+    || gstRate !== Number(bill.gstRate);
+  const changed = discountChanged || totals.totalAmount !== Number(bill.totalAmount)
     || JSON.stringify(kept.map(l => [l.name, l.quantity])) !== JSON.stringify(
       (bill.items || []).reduce((acc, i) => { const f = acc.find(a => a[0] === i.name); if (f) f[1] += i.quantity; else acc.push([i.name, i.quantity]); return acc; }, []));
 
@@ -63,6 +78,7 @@ export default function EditBillModal({ bill, restaurant, onClose, onSaved }) {
 
   const save = async () => {
     if (!kept.length) { toast.error('A bill needs at least one dish'); return; }
+    if (tooMuch) { toast.error('A discount cannot be more than 100%'); return; }
     if (saving) return;
     setSaving(true);
     // Open the print window now (still a user click), so pop-up blockers allow it
@@ -72,6 +88,8 @@ export default function EditBillModal({ bill, restaurant, onClose, onSaved }) {
       const res = await axios.put(`/api/bills/${bill._id}`, {
         expectedUpdatedAt: bill.updatedAt,
         items: kept.map(l => ({ name: l.name, quantity: l.quantity, ...(l.menuItemId ? { menuItemId: l.menuItemId } : {}) })),
+        discount,
+        noGst,
       });
       toast.success(`Bill No ${receiptBillNo(res.data)} updated`);
       printReceipt(res.data, restaurant, win);
@@ -136,6 +154,12 @@ export default function EditBillModal({ bill, restaurant, onClose, onSaved }) {
             )}
           </div>
 
+          <div style={{ border: '1px solid #EDF2F7', borderRadius: 10, padding: 12, marginBottom: 12 }}>
+            <DiscountBox type={discType} value={discValue} reason={discReason} noGst={noGst} settingsGst={settingsGst}
+              discountAmount={totals.discountAmount} tooMuch={tooMuch}
+              onType={setDiscType} onValue={setDiscValue} onReason={setDiscReason} onNoGst={setNoGst} />
+          </div>
+
           <div style={{ background: '#F7FAFC', borderRadius: 10, padding: '10px 14px', fontSize: 14 }}>
             <div className="flex-between"><span>Subtotal</span><span>₹{totals.subtotal.toFixed(2)}</span></div>
             {totals.discountAmount > 0 && <div className="flex-between"><span>Discount</span><span>-₹{totals.discountAmount.toFixed(2)}</span></div>}
@@ -148,7 +172,7 @@ export default function EditBillModal({ bill, restaurant, onClose, onSaved }) {
         </div>
         <div className="modal-actions">
           <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
-          <button className="btn btn-success" onClick={save} disabled={saving || !changed || !kept.length}>
+          <button className="btn btn-success" onClick={save} disabled={saving || !changed || !kept.length || tooMuch}>
             {saving ? 'Saving…' : `Save & Print — ₹${totals.totalAmount}`}
           </button>
         </div>

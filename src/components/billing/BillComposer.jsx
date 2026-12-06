@@ -6,6 +6,7 @@ import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
 import { billDiscount, computeTotals, printReceipt, receiptBillNo } from './receipt';
 import { BillPaper } from './BillReceipt';
+import DiscountBox from './DiscountBox';
 
 /**
  * Right-hand billing panel: an optional discount (% or ₹, e.g. for a friend), the bill exactly
@@ -92,44 +93,9 @@ export default function BillComposer({ order, onBilled }) {
   return (
     <div>
       <div className="card" style={{ marginBottom: 16, padding: 14 }}>
-        <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 8 }}>Discount</div>
-        <div style={{ display: 'flex', gap: 6, marginBottom: discType === 'none' ? 0 : 10 }} role="group" aria-label="Discount type">
-          {[['none', 'No discount'], ['percent', '% off'], ['amount', '₹ off']].map(([v, label]) => (
-            <button key={v} type="button" onClick={() => setDiscType(v)} aria-pressed={discType === v}
-              className={`btn btn-sm ${discType === v ? 'btn-primary' : 'btn-ghost'}`} style={{ flex: 1 }}>
-              {label}
-            </button>
-          ))}
-        </div>
-        {discType !== 'none' && (
-          <div style={{ display: 'grid', gridTemplateColumns: '110px 1fr', gap: 8 }}>
-            <input className="form-input" type="number" min="0" max={discType === 'percent' ? 100 : undefined} step="any"
-              inputMode="decimal" aria-label={discType === 'percent' ? 'Discount percent' : 'Discount amount in rupees'}
-              placeholder={discType === 'percent' ? '10 %' : '₹ 100'} value={discValue}
-              onChange={e => setDiscValue(e.target.value)} />
-            <input className="form-input" maxLength={80} aria-label="Discount reason"
-              placeholder="Reason (optional), e.g. Friend" value={discReason}
-              onChange={e => setDiscReason(e.target.value)} />
-          </div>
-        )}
-        {tooMuch && <div className="text-sm" style={{ color: '#E53E3E', marginTop: 6 }}>A discount cannot be more than 100%.</div>}
-        {totals.discountAmount > 0 && (
-          <div className="text-sm text-muted" style={{ marginTop: 6 }}>
-            ₹{totals.discountAmount} off the food amount, before GST.
-          </div>
-        )}
-        {settingsGst > 0 && (
-          <label style={{
-            display: 'flex', alignItems: 'center', gap: 10, marginTop: 10, padding: '8px 10px', borderRadius: 8, cursor: 'pointer',
-            border: noGst ? '1.5px solid #FF6B35' : '1px solid #E2E8F0', background: noGst ? '#FFF7F2' : 'white',
-          }}>
-            <input type="checkbox" checked={noGst} onChange={e => setNoGst(e.target.checked)} style={{ width: 18, height: 18 }} />
-            <span style={{ flex: 1 }}>
-              <span style={{ display: 'block', fontWeight: 700, fontSize: 13 }}>No GST (family visit)</span>
-              <span className="text-sm text-muted">This bill is made without GST ({settingsGst}% not added).</span>
-            </span>
-          </label>
-        )}
+        <DiscountBox type={discType} value={discValue} reason={discReason} noGst={noGst} settingsGst={settingsGst}
+          discountAmount={totals.discountAmount} tooMuch={tooMuch}
+          onType={setDiscType} onValue={setDiscValue} onReason={setDiscReason} onNoGst={setNoGst} />
       </div>
 
       {/* The button sits above the bill, so the cashier does not have to scroll down to it */}

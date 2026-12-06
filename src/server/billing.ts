@@ -122,7 +122,7 @@ export async function billOrder({ orderId, restaurant, paymentMode, discount, no
 
 type Discount = { type: 'percent' | 'amount'; value: number; reason: string };
 
-function normaliseDiscount(d: { type?: unknown; value?: unknown; reason?: unknown } | null): Discount | null {
+export function normaliseDiscount(d: { type?: unknown; value?: unknown; reason?: unknown } | null): Discount | null {
   if (!d) return null;
   const type = d.type === 'percent' || d.type === 'amount' ? d.type : null;
   const value = Number(d.value);

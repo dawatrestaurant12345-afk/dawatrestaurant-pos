@@ -4,6 +4,7 @@ import { getBill, getOrder } from '@/server/data';
 import { ApiError, isUuid, json, readBody, route } from '@/server/http';
 import { broadcast, staffMessage } from '@/server/realtime';
 import { billDiscount, computeTotals } from '@/lib/billing-math';
+import { normaliseDiscount } from '@/server/billing';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 export const GET = route(async (_req, { id }) => {
@@ -17,9 +18,10 @@ export const GET = route(async (_req, { id }) => {
 
 // Bill History → "Edit & Print" (admin / manager): change the dishes of a generated bill.
 //   PUT { items: [{ name, quantity, price? , menuItemId? }], expectedUpdatedAt }
+//   optional: discount { type: 'percent' | 'amount', value, reason } (null = no discount), noGst
 // The SAME bill is updated (same Bill No, same order): no new bill. A dish already on the bill
-// keeps its billed price; a dish added from the menu gets today's menu price. The bill's discount
-// (% or ₹) and GST rate stay as they were and are worked out again on the new amount.
+// keeps its billed price; a dish added from the menu gets today's menu price. Without `discount`
+// / `noGst` the bill keeps its discount and GST rate, worked out again on the new amount.
 export const PUT = route(async (req, { id }) => {
   const ctx = await requireManager();
   if (!isUuid(id)) throw new ApiError(404, 'Bill not found');
@@ -52,27 +54,49 @@ export const PUT = route(async (req, { id }) => {
   }
   const items = [...merged.values()];
 
+  // The discount: the one sent from the screen, else the bill's own
+  const oldDiscount = bill.discountType === 'percent' || bill.discountType === 'amount'
+    ? { type: bill.discountType, value: Number(bill.discountValue), reason: bill.discountReason || '' }
+    : null;
+  const chosen = body.discount === undefined ? oldDiscount : normaliseDiscount(body.discount);
+  // GST: "No GST" makes it 0 %; turned back on, a bill made without GST gets the Settings rate
+  const settingsGst = ctx.restaurant.gst_rate === null || ctx.restaurant.gst_rate === undefined ? 5 : Number(ctx.restaurant.gst_rate);
+  const oldGst = Number(bill.gstRate) || 0;
+  const gstRate = body.noGst === true ? 0 : body.noGst === false ? (oldGst > 0 ? oldGst : settingsGst) : oldGst;
+
   // Same maths as generating a bill: discount on the food amount, then GST
   const subtotal = Math.round(items.reduce((n, i) => n + i.price * i.quantity, 0) * 100) / 100;
-  const discount = bill.discountType === 'percent' || bill.discountType === 'amount'
-    ? billDiscount(subtotal, { type: bill.discountType, value: bill.discountValue })
-    : Math.min(subtotal, Number(bill.discountAmount) || 0);
-  const totals = computeTotals(subtotal, Number(bill.gstRate) || 0, discount);
+  const discount = chosen
+    ? billDiscount(subtotal, chosen)
+    : body.discount === undefined ? Math.min(subtotal, Number(bill.discountAmount) || 0) : 0; // old bills: a ₹ amount only
+  const totals = computeTotals(subtotal, gstRate, discount);
+  const sameDiscount = JSON.stringify(chosen) === JSON.stringify(oldDiscount) && gstRate === oldGst;
 
   try {
-    await rpc('edit_bill', {
-      p: {
-        bill_id: bill._id,
-        restaurant_id: ctx.restaurantId,
-        expected_updated_at: typeof body.expectedUpdatedAt === 'string' ? body.expectedUpdatedAt : '',
-        items,
-        subtotal: totals.subtotal,
-        discount_amount: totals.discountAmount,
-        gst_amount: totals.gstAmount,
-        total_amount: totals.totalAmount,
-        edited_by_name: ctx.user.name || '',
-      },
-    });
+    const p = {
+      bill_id: bill._id,
+      restaurant_id: ctx.restaurantId,
+      expected_updated_at: typeof body.expectedUpdatedAt === 'string' ? body.expectedUpdatedAt : '',
+      items,
+      subtotal: totals.subtotal,
+      discount_amount: totals.discountAmount,
+      gst_amount: totals.gstAmount,
+      total_amount: totals.totalAmount,
+      edited_by_name: ctx.user.name || '',
+      discount_type: chosen?.type || '',
+      discount_value: chosen?.value || 0,
+      discount_reason: chosen?.reason || '',
+      gst_rate: gstRate,
+    };
+    try {
+      await rpc('edit_bill2', { p });
+    } catch (err) {
+      // Before the Edit Bill Discount SQL is run, dish-only edits still work as before
+      const missing = /PGRST202|Could not find the function/i.test(err instanceof Error ? err.message : '');
+      if (!missing) throw err;
+      if (!sameDiscount) throw new ApiError(400, 'Run the Edit Bill Discount SQL in Supabase first.');
+      await rpc('edit_bill', { p });
+    }
   } catch (err) {
     const msg = err instanceof Error ? err.message : '';
     if (msg.includes('BILL_NOT_FOUND')) throw new ApiError(404, 'Bill not found');
