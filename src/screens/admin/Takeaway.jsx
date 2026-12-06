@@ -6,7 +6,7 @@ import toast from 'react-hot-toast';
 import { useNavigate } from '@/lib/router';
 import { useAuth } from '../../context/AuthContext';
 import { useMenuCategories } from '../../components/shared/useMenuCategories';
-import { matchesDishSearch, sortByCodeMatch } from '@/lib/menu-search';
+import { isExactCode, searchDishes, showCodeHit } from '@/lib/menu-search';
 import { CircleCheckIcon, PackageIcon, UtensilsCrossedIcon, XIcon } from 'lucide-react';
 
 export default function Takeaway() {
@@ -50,13 +50,17 @@ export default function Takeaway() {
     }
   };
 
-  const filteredItems = sortByCodeMatch(menuItems.filter(item => {
+  // Code search: "266" shows that dish with the 5 dishes before and after it
+  const filteredItems = searchDishes(menuItems.filter(item => {
     const matchesCategory = activeCategory === 'All' || item.category === activeCategory;
-    const matchesSearch = matchesDishSearch(item, search); // dish name or item code
     const isVeg = item.isVeg !== false;
     const matchesDiet = dietFilter === 'ALL' || (dietFilter === 'VEG' && isVeg) || (dietFilter === 'NON_VEG' && !isVeg);
-    return matchesCategory && matchesSearch && matchesDiet;
+    return matchesCategory && matchesDiet;
   }).sort(sortByMenu), search);
+
+  // Typed a dish code: bring that dish to the middle of the screen
+  const codeHits = filteredItems.filter(i => isExactCode(i, search)).length;
+  useEffect(() => { if (codeHits) showCodeHit(); }, [search, codeHits]);
 
   const addToCart = (item) => {
     setCart(prev => {
@@ -314,9 +318,10 @@ export default function Takeaway() {
                   return (
                     <div
                       key={item._id}
+                      data-code-hit={isExactCode(item, search) || undefined}
                       style={{
-                        background: 'white',
-                        border: cartItem ? '2px solid #FF6B35' : '1px solid #E2E8F0',
+                        background: !cartItem && isExactCode(item, search) ? '#FFFBEA' : 'white',
+                        border: cartItem ? '2px solid #FF6B35' : isExactCode(item, search) ? '2px solid #D69E2E' : '1px solid #E2E8F0',
                         borderRadius: 10,
                         padding: 14,
                         display: 'flex',

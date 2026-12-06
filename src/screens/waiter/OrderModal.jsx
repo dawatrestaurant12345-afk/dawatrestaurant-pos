@@ -9,7 +9,7 @@ import { useMenuCategories } from '../../components/shared/useMenuCategories';
 import CancelDishModal from '../../components/shared/CancelDishModal';
 import { ShoppingCartIcon, XIcon } from 'lucide-react';
 import { tableLabel } from '@/lib/tables';
-import { matchesDishSearch, sortByCodeMatch } from '@/lib/menu-search';
+import { isExactCode, searchDishes, showCodeHit } from '@/lib/menu-search';
 import Loader, { SkeletonCards } from '../../components/shared/Loader';
 
 // An order can list a dish in several batches; the cart shows it as one line with the total quantity
@@ -64,13 +64,17 @@ export default function OrderModal({ table, onClose, onSuccess }) {
     }
   }, [table]);
 
-  const filtered = sortByCodeMatch(menuItems.filter(i => {
+  // Code search: "266" shows that dish with the 5 dishes before and after it
+  const filtered = searchDishes(menuItems.filter(i => {
     const matchesCat = activeCategory === 'All' || i.category === activeCategory;
-    const matchesSearch = matchesDishSearch(i, search); // dish name or item code
     const isVeg = i.isVeg !== false;
     const matchesDiet = dietFilter === 'ALL' || (dietFilter === 'VEG' && isVeg) || (dietFilter === 'NON_VEG' && !isVeg);
-    return matchesCat && matchesSearch && matchesDiet;
+    return matchesCat && matchesDiet;
   }).sort(sortByMenu), search);
+
+  // Typed a dish code: bring that dish to the middle of the screen
+  const codeHits = filtered.filter(i => isExactCode(i, search)).length;
+  useEffect(() => { if (codeHits) showCodeHit(); }, [search, codeHits]);
 
   const addToCart = (item) => {
     setCart(prev => {
@@ -249,9 +253,9 @@ export default function OrderModal({ table, onClose, onSuccess }) {
               {filtered.map(item => {
                 const inCart = cart.find(c => c.name === item.name);
                 return (
-                  <div key={item._id} style={{
-                    border: `2px solid ${inCart ? '#FF6B35' : '#E2E8F0'}`,
-                    borderRadius: 10, padding: 14, background: inCart ? '#fff3ee' : 'white',
+                  <div key={item._id} data-code-hit={isExactCode(item, search) || undefined} style={{
+                    border: `2px solid ${inCart ? '#FF6B35' : isExactCode(item, search) ? '#D69E2E' : '#E2E8F0'}`,
+                    borderRadius: 10, padding: 14, background: inCart ? '#fff3ee' : isExactCode(item, search) ? '#FFFBEA' : 'white',
                     transition: 'all 0.2s', cursor: 'pointer'
                   }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 6 }}>
